@@ -1,0 +1,29 @@
+---
+name: swift-language-presentation
+description: Guidance for maintaining the Swift language presentation outline and future presentation artifacts.
+---
+
+# Swift language presentation
+
+## Source of truth
+
+Edit `swift-language-presentation.md`. It is the current source of truth for the talk structure, audience framing, examples, demonstrations, and references. Generated slide decks, PDFs, and images are release artifacts and should not replace the outline.
+
+## Audience and tone
+
+- Aim the talk at programmers who already know another language.
+- Explain Swift by comparing concepts with familiar language families such as C/C++, Java/Kotlin, Go, Rust, and Python.
+- Introduce simple syntax before advanced features; use progressive disclosure.
+- Distinguish stable production capabilities from experimental or evolving features.
+- Keep performance claims tied to workload-specific measurements.
+
+## Content checks
+
+- Prefer primary sources from Swift.org, Apple Developer Documentation, Swift Evolution, and project repositories.
+- When describing platform support, check the current Swift.org platform matrix and identify whether support is development, deployment, community, or experimental.
+- The Apple Java-to-Swift example is the Password Monitoring backend. Do not describe it as an APNs migration.
+- Preserve the personal project examples and verify their current README/package details before turning the outline into demos.
+
+## Future rendering
+
+If this outline becomes a Marp deck, keep the Markdown source as the source of truth, separate slides with `---`, and render with HTML enabled when structural HTML is used. Inspect every rendered slide for overflow and unreadably small text.
