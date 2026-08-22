@@ -269,10 +269,53 @@ Use `scannerserver` to show actors in a real Linux-first service: scanner sessio
 
 - SwiftPM library plus a thin CGI executable.
 - Builds Linux `amd64` and `arm64` release binaries using a containerized toolchain.
-- The resulting static binaries can be copied to a hoster without deploying a full language runtime.
+- The resulting Linux binaries include the Swift standard library and can be copied to a hoster without deploying a full Swift runtime.
 - The same package contains reusable library logic, an executable, and tests.
 
-Demo idea: show `swift build -c release`, inspect the binary with `file`, and compare the deployment shape with a JVM application or a Python service plus virtual environment.
+### Live demo: build a Linux release binary
+
+Use the project’s existing release script so the audience sees a real deployment path rather than a toy benchmark:
+
+```sh
+cd /Users/jolly/GitHub/hetzner-dyndns-cgi
+./build-linux-static.sh
+```
+
+The script builds both architectures in Swift Linux containers. The essential command inside the container is:
+
+```sh
+swift build \
+    -c release \
+    --static-swift-stdlib \
+    --jobs 1 \
+    --scratch-path /tmp/hetzner-dyndns-build-amd64
+```
+
+Then it strips the executable and produces architecture-specific artifacts:
+
+```text
+hetzner-dyndns.amd64
+hetzner-dyndns.arm64
+```
+
+Verify what was produced before deploying it:
+
+```sh
+file hetzner-dyndns.amd64
+ldd hetzner-dyndns.amd64 || true
+```
+
+Explain the terminology precisely:
+
+- `--static-swift-stdlib` statically links Swift’s standard library into the executable.
+- This removes the need to install a matching Swift runtime on the hoster.
+- It does **not** automatically guarantee that every system library is statically linked.
+- `ldd` shows whether the binary still depends on shared libraries such as glibc.
+- A completely static Linux ELF requires a compatible static system-library/toolchain setup, commonly involving musl, and every dependency must support that deployment model.
+
+For the talk, the key deployment story is: compile in a reproducible Linux environment, inspect the resulting native ELF, copy the correct architecture to `cgi-bin`, and run it without installing Swift on the server.
+
+Demo idea: show `swift build -c release`, run `file` and `ldd`, then compare the deployment shape with a JVM application or a Python service plus virtual environment.
 
 ---
 
@@ -378,7 +421,7 @@ Always show the current Swift.org platform matrix rather than presenting one fla
 2. Add an enum or optional and let the compiler expose an invalid state.
 3. Add a small actor and call it with `async`/`await`.
 4. Show a SwiftPM package with library, executable, and tests.
-5. Show one deployment command or a release binary from `hetzner-dyndns-cgi`.
+5. Build and inspect the `hetzner-dyndns-cgi` Linux binaries with `--static-swift-stdlib`, `file`, and `ldd`.
 
 ---
 
@@ -497,6 +540,7 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [ ] Decide the exact talk duration and event context.
 - [ ] Decide whether the next artifact should be Marp Markdown, PowerPoint, or another format.
 - [ ] Choose one audience-facing live demo and one backup demo.
+- [ ] Decide whether to demonstrate the existing `container`-based dual-architecture script or a shorter single-architecture command.
 - [ ] Capture current release/toolchain versions immediately before preparing slides.
 - [ ] Verify current Android, WebAssembly, embedded, Java, and C++ interoperability status.
 - [ ] Add diagrams for value semantics/CoW, actor isolation, and the platform map.
