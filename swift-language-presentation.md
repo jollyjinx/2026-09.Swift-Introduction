@@ -359,6 +359,63 @@ Always show the current Swift.org platform matrix rather than presenting one fla
 
 ## 9. Interoperability and the existing ecosystem
 
+### Swift Package Manager: the project boundary
+
+Swift Package Manager (SwiftPM) is not only a dependency downloader. It is the standard project and build model for Swift libraries, executables, tests, plugins, resources, and many command-line/server applications.
+
+Show the audience the shape of a package manifest:
+
+```swift
+let package = Package(
+    name: "Example",
+    products: [
+        .library(name: "ExampleCore", targets: ["ExampleCore"]),
+        .executable(name: "example", targets: ["example"]),
+    ],
+    targets: [
+        .target(name: "ExampleCore"),
+        .executableTarget(name: "example", dependencies: ["ExampleCore"]),
+        .testTarget(name: "ExampleCoreTests", dependencies: ["ExampleCore"]),
+    ]
+)
+```
+
+### What the manifest describes
+
+- **Products:** what other packages or users consume: libraries and executables.
+- **Targets:** compilation units with clear dependencies; a package can contain several libraries, tools, and test targets.
+- **Dependencies:** versioned packages, often fetched from Git repositories.
+- **Platforms:** supported deployment targets and minimum versions.
+- **Resources:** JSON, images, templates, certificates, or other data bundled with a target.
+- **Plugins and build settings:** code generation, formatting, linting, documentation, and target-specific compiler settings.
+
+### The command-line workflow
+
+```sh
+swift package init --type executable
+swift package resolve
+swift build
+swift test
+swift run
+swift build -c release --product example
+```
+
+Important teaching points:
+
+- SwiftPM works from the command line and in CI; Xcode is useful but not required for package-based development.
+- The same commands work on macOS and Linux, subject to the package’s declared platform support and dependencies.
+- `Package.resolved` can record dependency revisions for reproducible application builds.
+- The package boundary is also the unit used by the static Linux release build shown earlier.
+
+### SwiftPM in my projects
+
+- `hetzner-dyndns-cgi`: library, CGI executable, and tests in one package.
+- `modbus2mqtt`: reusable Modbus/MQTT library plus executable and container release builds.
+- `sma2mqtt`: executable, library, resources, tests, and networking dependencies.
+- `scannerserver`: multiple executables, a reusable core target, resources, tests, and Linux-first deployment.
+
+This is the bridge from language features to engineering practice: the compiler checks the code, while SwiftPM describes how the code is assembled, tested, reused, and shipped.
+
 ### C and C++
 
 - C interoperability is a core strength: headers can be imported into Swift modules.
@@ -372,9 +429,8 @@ Always show the current Swift.org platform matrix rather than presenting one fla
 - Kotlin/Android integration has multiple layers: Swift can target Android, while Kotlin remains the native language for much of the Android ecosystem.
 - Treat this as an integration opportunity, not as a claim that Swift replaces the Java/Kotlin toolchain everywhere.
 
-### Packages and tools
+### Swift package ecosystem and tooling
 
-- Swift Package Manager is part of the toolchain and works for libraries, executables, tests, plugins, and resources.
 - Xcode is important on Apple platforms, but SwiftPM projects can be built from the command line and on Linux/Windows.
 - SwiftNIO, Hummingbird, Vapor, ArgumentParser, logging, database, MQTT, and HTTP packages support server and systems work.
 - SourceKit-LSP provides editor integration outside Xcode.
@@ -505,6 +561,7 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [Swift Evolution](https://www.swift.org/swift-evolution/)
 - [Swift documentation](https://www.swift.org/documentation/)
 - [Swift Package Manager documentation](https://www.swift.org/documentation/package-manager/)
+- [Swift Package Manager repository](https://github.com/swiftlang/swift-package-manager)
 
 ### Cross-platform and embedded
 
@@ -541,6 +598,7 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [ ] Decide whether the next artifact should be Marp Markdown, PowerPoint, or another format.
 - [ ] Choose one audience-facing live demo and one backup demo.
 - [ ] Decide whether to demonstrate the existing `container`-based dual-architecture script or a shorter single-architecture command.
+- [ ] Choose one `Package.swift` manifest to show and pre-resolve its dependencies before the talk.
 - [ ] Capture current release/toolchain versions immediately before preparing slides.
 - [ ] Verify current Android, WebAssembly, embedded, Java, and C++ interoperability status.
 - [ ] Add diagrams for value semantics/CoW, actor isolation, and the platform map.
