@@ -232,6 +232,67 @@ actor Counter {
 }
 ```
 
+### The difficult part: `await` means the world may have changed
+
+Actors protect their isolated state from simultaneous access, but they do not make an entire asynchronous method an indivisible transaction.
+
+- Synchronous code running on an actor runs to completion before another task can enter that actor.
+- At every `await`, the task may suspend and the actor may run another task.
+- When the original task resumes, the actor’s state may no longer match the assumptions made before the suspension.
+- This is actor reentrancy: it prevents blocking and deadlock, but it requires deliberate state-machine design.
+
+### Cache example: no data race, but still a logic bug
+
+The naive image cache looks reasonable:
+
+```swift
+actor ImageCache {
+    private var values: [URL: Data] = [:]
+
+    func image(from url: URL) async throws -> Data {
+        if let cached = values[url] {
+            return cached
+        }
+
+        let downloaded = try await download(url)
+
+        // Another task may have filled the cache while we were suspended.
+        values[url] = downloaded
+        return downloaded
+    }
+}
+```
+
+Two tasks can both observe a cache miss, both download the same URL, and then resume one after the other. The actor prevents the dictionary from being corrupted, but the later result can overwrite the earlier one. That is a logical race, not a low-level data race.
+
+The smallest correction is to check the invariant again after the suspension:
+
+```swift
+let downloaded = try await download(url)
+
+if let cached = values[url] {
+    return cached
+}
+
+values[url] = downloaded
+return downloaded
+```
+
+For a production cache, a better design may store an in-flight `Task` per URL so concurrent callers share one download. That design still needs explicit rules for cancellation, failures, expiry, and invalidation.
+
+### The memorable rule
+
+> `await` is not just “wait for a result.” It is a potential suspension point after which the world—and your actor’s state—may have changed.
+
+Ask after every `await`:
+
+- Which state did I inspect before suspending?
+- Is that state still valid when I resume?
+- Could another task have fulfilled, invalidated, replaced, or cancelled the work?
+- Should I re-check, use a version/token, or represent the operation as an explicit state machine?
+
+Reference the Apple session [Protect mutable state with Swift actors](https://developer.apple.com/videos/play/wwdc2021/10133/) and jump to approximately 9:02 for the image-cache example, 11:50 for the correction, and 12:08 for the reentrancy design guidance.
+
 ### Explain the trade-off
 
 - Actors are not magic parallelism; they are an isolation boundary.
@@ -476,8 +537,9 @@ This is the bridge from language features to engineering practice: the compiler 
 1. Write and run a tiny Swift command-line program.
 2. Add an enum or optional and let the compiler expose an invalid state.
 3. Add a small actor and call it with `async`/`await`.
-4. Show a SwiftPM package with library, executable, and tests.
-5. Build and inspect the `hetzner-dyndns-cgi` Linux binaries with `--static-swift-stdlib`, `file`, and `ldd`.
+4. Show the naive image-cache actor, interleave two calls, and add the post-`await` cache check.
+5. Show a SwiftPM package with library, executable, and tests.
+6. Build and inspect the `hetzner-dyndns-cgi` Linux binaries with `--static-swift-stdlib`, `file`, and `ldd`.
 
 ---
 
@@ -574,6 +636,7 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 ### Concurrency and interoperability
 
 - [Swift Concurrency documentation](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/)
+- [Protect mutable state with Swift actors — WWDC21](https://developer.apple.com/videos/play/wwdc2021/10133/)
 - [Swift C++ interoperability](https://www.swift.org/documentation/cxx-interop/)
 - [Swift Java interoperability](https://www.swift.org/documentation/articles/swift-java-interoperability.html)
 - [SwiftNIO](https://github.com/apple/swift-nio)
