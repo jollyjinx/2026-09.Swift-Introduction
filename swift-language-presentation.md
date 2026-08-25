@@ -416,6 +416,88 @@ Always show the current Swift.org platform matrix rather than presenting one fla
 - Shared domain models and protocol code across targets.
 - WebAssembly and embedded targets where the runtime and SDK support the needed features.
 
+### A small external-board demonstration
+
+The important distinction is:
+
+- **Firmware logic:** easy — a minimal LED blink can be roughly 10 lines of Swift.
+- **Embedded build system:** medium to difficult — the board still needs a compiler target, startup code, linker configuration, SDK/HAL, and a way to create and flash the firmware image.
+- **Reliable live demo:** easy only after the toolchain and board have been prepared and tested in advance.
+
+Also, “Arduino board” does not identify one processor. A classic Arduino Uno/Nano uses an 8-bit AVR; other Arduino-branded boards use RP2040, STM32, or ESP32 chips. The MCU and its SDK determine whether Embedded Swift is a practical target.
+
+### Recommended first board: Raspberry Pi Pico or Pico 2
+
+For this presentation, use a Raspberry Pi Pico/Pico 2 with its onboard LED:
+
+- Swift maintains an official `rpi-pico-blink-sdk` example.
+- The example integrates Swift with the existing Pico C SDK through a bridging header.
+- The Swift code calls the SDK’s GPIO functions, while CMake and the Pico SDK handle the firmware image and linker setup.
+- The built `.uf2` file can be copied to the board’s USB mass-storage volume after entering BOOTSEL mode.
+- The demo is visually immediate: edit the delay or blink pattern, rebuild, copy the UF2, and the board changes behavior.
+
+Minimal firmware logic, simplified from the official example:
+
+```swift
+@main
+struct Main {
+    static func main() {
+        let led = UInt32(PICO_DEFAULT_LED_PIN)
+        gpio_init(led)
+        gpio_set_dir(led, true)
+
+        while true {
+            gpio_put(led, true)
+            sleep_ms(250)
+            gpio_put(led, false)
+            sleep_ms(250)
+        }
+    }
+}
+```
+
+The audience should see that the Swift source is small, but also that the GPIO functions come from the C SDK. This demonstrates both Embedded Swift and Swift’s ability to reuse an existing embedded platform rather than pretending that the SDK disappears.
+
+### Prepared build and flash sequence
+
+The first setup requires a recent nightly Swift toolchain with Embedded Swift support, the Pico SDK, CMake/Ninja, and an Arm or RISC-V embedded toolchain. Prepare these before the talk and verify that the vendor’s ordinary C blink example works first.
+
+The repeatable demo loop is:
+
+```sh
+cd swift-embedded-examples/rpi-pico-blink-sdk
+export PICO_BOARD=pico
+export PICO_SDK_PATH=/path/to/pico-sdk
+export PICO_TOOLCHAIN_PATH=/path/to/arm-none-eabi-toolchain
+cmake -B build -G Ninja .
+cmake --build build
+cp build/swift-blinky.uf2 /Volumes/RP2040
+```
+
+For a talk, keep one board already running, a known-good checkout, and a fallback prebuilt UF2. Do not spend the live presentation installing a nightly compiler or troubleshooting a board’s bootloader.
+
+### What about ESP32 and Arduino?
+
+| Board family | Minimal demo difficulty | Recommendation |
+|---|---:|---|
+| Raspberry Pi Pico / Pico 2 | Firmware 2/5; setup 3/5 | Best first live demo |
+| ESP32-C3 / C6 / P4 | Firmware 2/5; setup 4/5 | Good second demo; use the ESP-IDF example and a RISC-V board |
+| ESP32-S2 / S3 / original Xtensa ESP32 | Not currently a normal Embedded Swift target | Avoid for this talk |
+| Classic Arduino Uno/Nano AVR | No straightforward current Embedded Swift path | Avoid as the first target |
+| STM32 development board | Firmware 3/5; setup 4/5 | Good for a deeper bare-metal or MMIO talk |
+
+Current Embedded Swift documentation identifies RISC-V ESP32 variants such as ESP32-C3, C6, and P4 as supported, while Xtensa-based ESP32 variants are not. The official ESP32 blink example also requires setting up ESP-IDF and uses `idf.py`, so it is a little more operationally involved than the Pico example.
+
+If an Arduino-branded board contains an RP2040 or supported RISC-V ESP32, it may be usable as that underlying target, but the workflow is still the Embedded Swift/SDK workflow rather than an ordinary Arduino IDE sketch.
+
+### Suggested progression for the demo
+
+1. Blink the onboard LED using the vendor C SDK called from Swift.
+2. Change the timing and rebuild the UF2 during the talk.
+3. Add a Swift `enum` for `off`, `on`, and `error` patterns.
+4. If time permits, add a button input or serial output.
+5. Explain that the same Swift domain logic can be tested on macOS/Linux, while the thin GPIO boundary is target-specific.
+
 ---
 
 ## 9. Interoperability and the existing ecosystem
@@ -632,6 +714,9 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [Embedded Swift](https://www.swift.org/embedded/)
 - [Embedded Swift documentation](https://docs.swift.org/embedded/documentation/embedded/)
 - [SwiftPM platform declarations](https://docs.swift.org/swiftpm/documentation/packagedescription/platform/)
+- [Official Embedded Swift examples](https://github.com/swiftlang/swift-embedded-examples)
+- [Raspberry Pi Pico SDK blink example](https://github.com/swiftlang/swift-embedded-examples/tree/main/rpi-pico-blink-sdk)
+- [ESP32-C6 blink example](https://github.com/swiftlang/swift-embedded-examples/tree/main/esp32-led-blink-sdk)
 
 ### Concurrency and interoperability
 
@@ -662,6 +747,9 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [ ] Choose one audience-facing live demo and one backup demo.
 - [ ] Decide whether to demonstrate the existing `container`-based dual-architecture script or a shorter single-architecture command.
 - [ ] Choose one `Package.swift` manifest to show and pre-resolve its dependencies before the talk.
+- [ ] Select and obtain a Raspberry Pi Pico/Pico 2 board for the embedded demo.
+- [ ] Prepare a nightly Embedded Swift toolchain, Pico SDK, CMake/Ninja, and embedded compiler before the event.
+- [ ] Verify the C blink example, Swift blink build, UF2 flashing, and a prebuilt fallback image.
 - [ ] Capture current release/toolchain versions immediately before preparing slides.
 - [ ] Verify current Android, WebAssembly, embedded, Java, and C++ interoperability status.
 - [ ] Add diagrams for value semantics/CoW, actor isolation, and the platform map.
