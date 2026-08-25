@@ -378,6 +378,41 @@ For the talk, the key deployment story is: compile in a reproducible Linux envir
 
 Demo idea: show `swift build -c release`, run `file` and `ldd`, then compare the deployment shape with a JVM application or a Python service plus virtual environment.
 
+### Binary size: static does not mean “the language is 50 MB”
+
+Measure the same program in three different deployment shapes. These numbers were collected from the `hetzner-dyndns-cgi` package with Swift 6.2.1 on Linux; all executables were stripped:
+
+| Build | Executable size | What it means |
+|---|---:|---|
+| Minimal Swift Hello World with `--static-swift-stdlib` | ~5.9 MB | The Swift runtime alone does not require a 50 MB application. |
+| `hetzner-dyndns` with `--static-swift-stdlib` | ~57 MB | The executable includes substantial Swift runtime, Foundation, networking, curl, TLS, and related code. |
+| Dynamically linked `hetzner-dyndns` | ~147 KB | The executable is tiny, but it requires compatible Swift, Foundation, curl, TLS, and system `.so` libraries on the host. |
+
+The current release script uses `--static-swift-stdlib`. Despite the script’s historical “static” name, `file` and `ldd` show that these artifacts are not completely static Linux ELF files: system and Foundation-related libraries remain dynamically linked. The 50–60 MB size is therefore mostly the cost of embedding the Swift and Foundation/networking stack, not libc.
+
+Use this comparison to explain the deployment trade-off:
+
+- **Dynamic linking:** smallest executable; the host or an accompanying library bundle must provide matching shared libraries.
+- **Static Swift runtime:** convenient single-file deployment without installing Swift on the host; substantially larger executable.
+- **Fully static Linux:** requires a compatible static toolchain and dependencies, commonly using musl; it improves portability but is not automatically smaller.
+
+The size-oriented compiler setting is worth showing, but do not promise a large reduction. `-Osize` changed this service by only about 4 KB because the linked runtime and networking dependencies dominate its size. For a genuinely smaller artifact, change the dependency stack—especially Foundation networking—or accept shared-library deployment. Compressing the file only reduces transfer/storage size; it does not reduce the uncompressed executable size at runtime.
+
+Suggested live comparison:
+
+```sh
+# Static Swift standard library
+swift build -c release --static-swift-stdlib
+
+# Dynamic Swift/Foundation/runtime comparison
+swift build -c release
+
+file .build/release/hetzner-dyndns
+ldd .build/release/hetzner-dyndns
+```
+
+Reference: [Swift optimization tips](https://github.com/swiftlang/swift/blob/main/docs/OptimizationTips.rst), [Swift Static Linux SDK](https://www.swift.org/documentation/articles/static-linux-getting-started.html), and [Swift Core Libraries](https://www.swift.org/documentation/core-libraries/).
+
 ---
 
 ## 8. One language across many targets
