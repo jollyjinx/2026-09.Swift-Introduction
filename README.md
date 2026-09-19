@@ -23,3 +23,5 @@ On Linux, compare an ordinary release build with one that statically links the S
 ```
 
 The second executable still uses ordinary Linux system libraries; `--static-swift-stdlib` does not promise a completely static ELF.
+
+The reproducible UTM/Ubuntu setup and pre-talk checklist are documented in [`docs/ubuntu-demo-machine.md`](docs/ubuntu-demo-machine.md).
