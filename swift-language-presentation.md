@@ -8,21 +8,59 @@ Presentation structure and speaker notes for programmers coming from other langu
 - **Goal:** give the audience a useful mental model of Swift and enough concrete examples to decide where it fits in their own work.
 - **Suggested length:** 60–75 minutes, including a short live-coding segment and questions.
 - **Central message:** Swift starts with approachable, readable syntax, then scales into a type-safe systems language for applications, services, command-line tools, WebAssembly, and increasingly constrained or embedded targets.
+- **Teaching method:** begin with immediate feedback in Swift Playground on macOS, then move the same code into a SwiftPM project in VS Code on Ubuntu. The audience sees both the language and the development environments in action.
 
 ## Running order
 
 1. Why another programming language?
-2. Swift in one page
-3. Safety as a language design choice
-4. Value semantics, copy-on-write, and ownership
-5. Progressive disclosure: simple code first, powerful code when needed
-6. Concurrency without sharing mutable state by default
-7. Native performance and deployment
-8. One language across many targets
-9. Interoperability and the existing ecosystem
-10. Real projects: from a tiny static binary to distributed services
-11. How Swift is developed in the open
-12. Trade-offs, decision guide, and takeaways
+2. First contact in Swift Playground: expressions, types, and compiler feedback
+3. Value types and controlled mutation
+4. Errors, optionals, enums, and safety
+5. Code organization with modules and Swift Package Manager
+6. Classes and reference semantics
+7. Protocols, generics, extensions, and collection algorithms
+8. The environment change: open the package in VS Code on Ubuntu
+9. Concurrency: tasks, actors, and what can change across `await`
+10. Extensibility and progressive disclosure
+11. Native performance, Linux deployment, and binary size
+12. Platforms, interoperability, and real projects
+13. Open development, trade-offs, and takeaways
+
+## Demonstration arc: two environments, one codebase
+
+The talk should not introduce Swift only through finished slides. Let the audience watch the language respond to code, mistakes, and changes.
+
+### Part one: Swift Playground on macOS
+
+Open a blank playground and build a small `User` model step by step. Keep the first examples small enough that the result of each edit is immediately visible.
+
+1. Enter an expression and show its result.
+2. Introduce `var`, then replace it with `let` and let the compiler explain the mutation error.
+3. Define a `User` struct and let type inference remove redundant annotations.
+4. Copy an array of friends, mutate one copy, and show that the other value does not change.
+5. Add an enum for domain errors, a throwing method, and `do`/`catch`.
+6. Look up a user in a dictionary and let the inferred optional lead into `if let` and `guard`.
+7. Add a small protocol and extension only after the concrete model already works.
+
+Use the playground’s completion, diagnostics, result display, and console as part of the explanation. Deliberately trigger two or three useful compiler errors. The audience should see that the compiler participates in the design process.
+
+Prepare each stage as a separate playground page or checkpoint. Live typing should demonstrate the tool without making the talk depend on flawless typing.
+
+### Part two: VS Code on Ubuntu
+
+Move from experimentation to a normal project without changing the language or rewriting the model:
+
+1. Open a prepared SwiftPM package containing the same `User` type.
+2. Show `Package.swift`, the library target, executable target, and test target.
+3. Use the Swift extension’s completion, navigation, diagnostics, test integration, and debugger.
+4. Run `swift build`, `swift test`, and `swift run` in the integrated terminal.
+5. Add or inspect the HTTP server or command-line client.
+6. Introduce concurrent requests, the `UserStore` actor, and the actor-reentrancy cache example.
+7. Finish with the Linux release build and the static-versus-dynamic binary-size comparison.
+
+The transition makes two points without a separate argument: Swift development does not require Xcode, and SwiftPM gives the Apple and Linux environments the same project boundary.
+
+Use one model across both environments so the tool switch does not reset the audience’s mental context. The language should become more powerful as the example grows, while the domain remains familiar.
 
 ---
 
@@ -51,7 +89,21 @@ Speaker note: avoid presenting Swift as “just the new Objective-C” or “onl
 
 ---
 
-## 2. Swift in one page
+## 2. First contact in Swift Playground
+
+### Begin with the development environment
+
+Open Swift Playground on macOS before showing the syntax summary. Start with a blank playground, enlarge the editor and result areas for the projector, and run one expression. Then introduce the `User` model below through several small edits.
+
+The purpose of this segment is to make the feedback loop visible:
+
+- code completion while entering an API;
+- inferred types and inline results;
+- diagnostics at the line that violates a rule;
+- the console for ordinary program output;
+- rerunning the playground after a small change.
+
+Speaker note: Apple’s WWDC24 session “A Swift Tour” uses a useful progression from values to errors, code organization, classes, protocols, concurrency, and extensibility. Follow that progression, but use Swift Playground for the exploratory first half and VS Code on Ubuntu for the package and server half.
 
 ### A small example
 
@@ -88,7 +140,41 @@ func greeting(for user: User) -> String {
 
 ---
 
-## 3. Safety as a language design choice
+## 3. Value semantics, copy-on-write, and ownership
+
+### Arrays and dictionaries are value types
+
+```swift
+var original = ["modbus", "mqtt"]
+var copy = original
+copy.append("swift")
+
+// original: ["modbus", "mqtt"]
+// copy:     ["modbus", "mqtt", "swift"]
+```
+
+- Assignment communicates independent values.
+- Mutation does not unexpectedly mutate another variable that received a copy.
+- Arrays, dictionaries, strings, and many standard-library collections use copy-on-write (CoW).
+- CoW avoids copying the storage until a mutation requires a unique buffer.
+
+### Why this matters to programmers from reference-oriented languages
+
+- Many APIs can pass data without defensive copying in user code.
+- Immutable values are easier to reason about across layers and tasks.
+- The language can offer value semantics without making every assignment expensive.
+
+### The advanced end of the model
+
+- Borrowing and consuming parameters make ownership and lifetime more explicit.
+- `Span`-style views and non-owning access can reduce copies in performance-sensitive code.
+- These features are evolving; present them as the direction of the language and verify the exact Swift version used for the talk.
+
+Speaker note: this is a good place to explain that Swift is neither “everything is a pointer” nor “everything is copied immediately.” The source-level model is value-oriented; the implementation can optimize storage.
+
+---
+
+## 4. Errors, optionals, enums, and safety
 
 ### Safety is broader than “no crashes”
 
@@ -137,43 +223,9 @@ Demo idea: add a new state and show the compiler finding every switch that must 
 
 ---
 
-## 4. Value semantics, copy-on-write, and ownership
+## 5. From a concrete model to packages and abstractions
 
-### Arrays and dictionaries are value types
-
-```swift
-var original = ["modbus", "mqtt"]
-var copy = original
-copy.append("swift")
-
-// original: ["modbus", "mqtt"]
-// copy:     ["modbus", "mqtt", "swift"]
-```
-
-- Assignment communicates independent values.
-- Mutation does not unexpectedly mutate another variable that received a copy.
-- Arrays, dictionaries, strings, and many standard-library collections use copy-on-write (CoW).
-- CoW avoids copying the storage until a mutation requires a unique buffer.
-
-### Why this matters to programmers from reference-oriented languages
-
-- Many APIs can pass data without defensive copying in user code.
-- Immutable values are easier to reason about across layers and tasks.
-- The language can offer value semantics without making every assignment expensive.
-
-### The advanced end of the model
-
-- Borrowing and consuming parameters make ownership and lifetime more explicit.
-- `Span`-style views and non-owning access can reduce copies in performance-sensitive code.
-- These features are evolving; present them as the direction of the language and verify the exact Swift version used for the talk.
-
-Speaker note: this is a good place to explain that Swift is neither “everything is a pointer” nor “everything is copied immediately.” The source-level model is value-oriented; the implementation can optimize storage.
-
----
-
-## 5. Progressive disclosure: simple first, powerful later
-
-### The learning curve is layered
+### Progressive disclosure
 
 1. Variables, functions, conditions, loops, and collections look familiar.
 2. Structs, enums, optionals, errors, and protocols model real application domains.
@@ -199,6 +251,48 @@ func total<Value: AdditiveArithmetic>(_ values: [Value]) -> Value {
 ```
 
 Teaching point: Swift lets a beginner write the first version, while the same language provides a path to highly reusable and specialized code.
+
+### Code organization checkpoint
+
+Move the `User` model from the playground into a Swift package only after the audience understands the concrete code.
+
+- A module contains source files that build together.
+- A package distributes one or more modules and records their dependencies.
+- Use a library target for the model, an executable target for the client or server, and a test target for behavior.
+- Swift Package Manager provides the common command-line workflow on macOS and Linux.
+
+This is the first view of `Package.swift`. Return to the manifest later when discussing dependencies, resources, plugins, and release builds.
+
+### Classes after value types
+
+Introduce classes as the tool for identity and shared mutable state, after structs have established Swift’s value-oriented default.
+
+- Assignment of a class instance shares a reference rather than an independent value.
+- Automatic Reference Counting manages object lifetime without a tracing garbage collector.
+- `weak` references break ownership cycles and therefore become optional.
+- Inheritance exists, but protocols provide the more general abstraction mechanism used throughout Swift.
+
+Use a simple `UserStore` class as the bridge to the later server example. Do not add concurrency yet. First establish why shared state sometimes needs identity.
+
+### Protocols, extensions, and collection algorithms
+
+Add a small protocol to code the audience already understands, then provide the conformance in an extension. Use `map`, `filter`, or `reduce` on the user collection before generalizing an algorithm with a generic constraint.
+
+The sequence matters: concrete code first, reusable abstraction second. The audience sees the problem that the protocol or generic solves before meeting the syntax.
+
+### Environment transition: VS Code on Ubuntu
+
+Open the same example as a SwiftPM project in VS Code on Ubuntu. This is the moment when the talk changes from language exploration to project development.
+
+Show the audience:
+
+- the repository tree and `Package.swift`;
+- SourceKit-LSP completion, navigation, and diagnostics through the official Swift extension;
+- the test explorer and one breakpoint in the debugger;
+- the integrated terminal running the same `swift build`, `swift test`, and `swift run` commands that work in CI;
+- that the package contains ordinary files and does not depend on an Xcode project.
+
+Keep a terminal-only backup ready. The important point is the portable SwiftPM workflow, while the editor demonstrates that Linux development still has completion, diagnostics, testing, and debugging support.
 
 ---
 
@@ -569,12 +663,25 @@ This is the bridge from language features to engineering practice: the compiler 
 
 ### Suggested live demo sequence
 
-1. Write and run a tiny Swift command-line program.
-2. Add an enum or optional and let the compiler expose an invalid state.
-3. Add a small actor and call it with `async`/`await`.
-4. Show the naive image-cache actor, interleave two calls, and add the post-`await` cache check.
-5. Show a SwiftPM package with library, executable, and tests.
+#### Act one: Swift Playground on macOS
+
+1. Run an expression and show the result display.
+2. Introduce `var` and `let`, then trigger a mutation diagnostic.
+3. Build the `User` struct and demonstrate value semantics with a copied array.
+4. Add an error enum, `throws`, and `do`/`catch`.
+5. Use a dictionary lookup to introduce optionals and `if let`.
+6. Add a protocol and extension after the concrete code is understood.
+
+#### Act two: VS Code on Ubuntu
+
+1. Open the prepared SwiftPM version of the same model.
+2. Show the library, executable, and test targets in `Package.swift`.
+3. Build, test, run, and stop once at a breakpoint.
+4. Run or inspect the small server and send it a request with `curl`.
+5. Introduce the actor, then show why state must be reconsidered after `await`.
 6. Build and inspect the `hetzner-dyndns-cgi` Linux binaries with `--static-swift-stdlib`, `file`, and `ldd`.
+
+Keep prepared checkpoints for both acts. If live editing fails, switch to the next checkpoint and continue the explanation without changing examples.
 
 ---
 
@@ -659,6 +766,10 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [Swift documentation](https://www.swift.org/documentation/)
 - [Swift Package Manager documentation](https://www.swift.org/documentation/package-manager/)
 - [Swift Package Manager repository](https://github.com/swiftlang/swift-package-manager)
+- [A Swift Tour: Explore Swift’s features and design — WWDC24](https://developer.apple.com/videos/play/wwdc2024/10184/)
+- [Swift Playground](https://developer.apple.com/swift-playground/)
+- [Configuring VS Code for Swift development](https://www.swift.org/documentation/articles/getting-started-with-vscode-swift.html)
+- [Official Swift extension for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=swiftlang.swift-vscode)
 
 ### Cross-platform and embedded
 
@@ -697,6 +808,10 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [ ] Choose one audience-facing live demo and one backup demo.
 - [ ] Decide whether to demonstrate the existing `container`-based dual-architecture script or a shorter single-architecture command.
 - [ ] Choose one `Package.swift` manifest to show and pre-resolve its dependencies before the talk.
+- [ ] Prepare the Swift Playground pages or checkpoints for values, errors, optionals, and protocols.
+- [ ] Prepare the matching SwiftPM package on the Ubuntu demo machine and verify the official Swift extension, debugger, and test explorer.
+- [ ] Increase editor, result, terminal, and diagnostic text sizes for the projector.
+- [ ] Keep terminal-only commands and completed source checkpoints ready as live-demo fallbacks.
 - [ ] Capture current release/toolchain versions immediately before preparing slides.
 - [ ] Verify current Android, WebAssembly, embedded, Java, and C++ interoperability status.
 - [ ] Add diagrams for value semantics/CoW, actor isolation, and the platform map.
