@@ -9,6 +9,8 @@ description: Guidance for maintaining the Swift language presentation outline an
 
 Edit `swift-language-presentation.md`. It is the current source of truth for the talk structure, audience framing, examples, demonstrations, and references. Generated slide decks, PDFs, and images are release artifacts and should not replace the outline.
 
+The repository root is also the prepared SwiftPM live demo. Keep the `TalkKit` library, `swift-talk` executable, and `TalkKitTests` target small enough to explain on stage. The model and actor examples should remain aligned with the snippets in the presentation outline.
+
 ## Audience and tone
 
 - Aim the talk at programmers who already know another language.
@@ -23,6 +25,8 @@ Edit `swift-language-presentation.md`. It is the current source of truth for the
 - When describing platform support, check the current Swift.org platform matrix and identify whether support is development, deployment, community, or experimental.
 - The Apple Java-to-Swift example is the Password Monitoring backend. Do not describe it as an APNs migration.
 - Preserve the personal project examples and verify their current README/package details before turning the outline into demos.
+- Run `swift build`, `swift test`, and `swift run swift-talk` after changing the live demo.
+- Run `scripts/compare-linux-binaries.sh` on Linux when changing the binary-size demonstration.
 
 ## Future rendering
 

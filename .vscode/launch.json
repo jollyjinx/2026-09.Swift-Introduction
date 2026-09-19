@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "Debug swift-talk",
+            "target": "swift-talk",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug swift-talk"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "Release swift-talk",
+            "target": "swift-talk",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release swift-talk"
+        }
+    ]
+}

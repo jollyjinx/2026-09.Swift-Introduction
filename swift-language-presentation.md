@@ -474,6 +474,14 @@ Demo idea: show `swift build -c release`, run `file` and `ldd`, then compare the
 
 ### Binary size: static does not mean “the language is 50 MB”
 
+The prepared talk package provides a small, repeatable live comparison. On the Ubuntu 24.04 ARM64 demo VM with Swift 6.4, its unstripped release executable measured **127 KB** with the normal dynamic Swift runtime and **9.6 MB** with `--static-swift-stdlib`. Both variants still linked dynamically against glibc and the usual C++/math support libraries. Run the checked-in comparison with:
+
+```sh
+./scripts/compare-linux-binaries.sh
+```
+
+This is the direct answer to “how small is it when libc remains dynamic?”: for this small concurrency-using program, roughly 10 MB when Swift is embedded but libc is shared, or roughly 127 KB when Swift is shared too. Exact numbers vary with Swift release, architecture, imports, optimization, stripping, and which APIs the program actually uses.
+
 Measure the same program in three different deployment shapes. These numbers were collected from the `hetzner-dyndns-cgi` package with Swift 6.2.1 on Linux; all executables were stripped:
 
 | Build | Executable size | What it means |
