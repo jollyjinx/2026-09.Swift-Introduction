@@ -27,7 +27,7 @@ The complete package and its five tests were verified with the official Swift 6.
 
 ## Package and testing sequence
 
-Use playground pages 033–039 to connect the language examples to the package:
+Use playground pages 034–040 to connect the language examples to the package:
 
 ```bash
 swift package describe
@@ -107,5 +107,5 @@ curl -X POST http://127.0.0.1:8080/users \
 
 - Point at `await store.allUsers()` and `await store.create(input)`: the request handlers may run concurrently, but actor isolation serializes access to the dictionary and ID counter.
 - The actor methods do not suspend internally, so their state changes are atomic with respect to actor reentrancy.
-- Contrast this with the playground cache example, where an external loader introduces an `await` inside the actor method and requires a state recheck.
+- Contrast this with playground pages 026–027: four callers request animal emojis through the same cache, and the cache method must recheck state after awaiting `emoji(for:)`. Page 027 keeps the first cached response; page 028 stores the request task before awaiting so all callers share one server request.
 - `Codable` is format-neutral. JSON appears because the client and server choose JSON encoders and decoders.

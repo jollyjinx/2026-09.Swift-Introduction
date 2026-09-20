@@ -1,60 +1,45 @@
 /*:
 # 26 — Actor Reentrancy
 
-Four callers see an empty cache and start a request.
+Four callers request an emoji for the same URL.
 At `await`, another call can enter the actor. Each response then overwrites the cache.
-The slowest response carries the earliest timestamp.
+Overlapping requests can return different animals for that URL.
+
 */
 
 import Foundation
 
-actor TimeCache {
-    private var cache: [URL: UInt64] = [:]
-    private let server = TimeServer()
+actor EmojiCache {
+    private var cache: [URL: String] = [:]
+    private let server = EmojiServer()
 
-    func time(from url: URL) async throws -> UInt64 {
+    func emoji(for url: URL) async throws -> String {
         if let cached = cache[url] {
             return cached
         }
 
-        let time = try await server.currentTime()
+        let emoji = try await server.emoji(for: url)
 
-        // Potential bug: the cache may have changed while suspended.
-
-        cache[url] = time
-        print("cache <-", time)
-        return time
+        cache[url] = emoji
+        print("cache <-", emoji)
+        return emoji
     }
 }
 
 func demo() async throws {
-    let cache = TimeCache()
-    let url = URL(string: "https://example.com/current-time")!
+    let cache = EmojiCache()
+    let url = URL(string: "https://example.com/animal")!
 
-    async let first = cache.time(from: url)
-    async let second = cache.time(from: url)
-    async let third = cache.time(from: url)
-    async let fourth = cache.time(from: url)
+    async let first = cache.emoji(for: url)
+    async let second = cache.emoji(for: url)
+    async let third = cache.emoji(for: url)
+    async let fourth = cache.emoji(for: url)
 
-    let times = try await [first, second, third, fourth]
-    print("Returned nanoseconds:", times)
-    print("Different values:", Set(times).count)
-    print("Cached nanoseconds:", try await cache.time(from: url))
+    let emojis = try await [first, second, third, fourth]
+    print("Returned emojis:", emojis)
 }
 
 runDemo(demo)
-
-/*:
-## Simulated HTTP Response
-
-`TimeServer.currentTime()` captures a nanosecond timestamp before waiting.
-The four response delays are **200, 100, 0, and 0 ms**; delays stop at zero.
-The URL is a cache key. This example runs offline.
-
-The prepared server in `Sources/TimeServer.swift` holds responses until all four
-requests have started. Timestamps use a monotonic clock, not calendar time.
-The 0 ms responses may finish in either order.
-*/
 
 //: [Previous](@previous)
 //: [Next: Actor State After Await](@next)

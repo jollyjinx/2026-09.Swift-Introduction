@@ -1,5 +1,5 @@
 /*:
-# 32 — Access Control and Modules
+# 33 — Access Control and Modules
 
 `public` exposes declarations outside the module. Declarations default to `internal`.
 `Equatable` supplies value comparison for tests.

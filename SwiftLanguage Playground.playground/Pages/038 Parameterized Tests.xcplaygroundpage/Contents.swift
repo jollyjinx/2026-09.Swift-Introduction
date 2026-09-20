@@ -1,5 +1,5 @@
 /*:
-# 37 — Parameterized Tests
+# 38 — Parameterized Tests
 
 `@Test(arguments:)` runs the same test for each argument set.
 Each case has its own result and failure diagnostics.

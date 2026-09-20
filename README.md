@@ -8,17 +8,21 @@ The talk grows one user-directory example from plain values through modeling, mi
 
 ## Xcode playground
 
-Open [`SwiftLanguage Playground.playground`](SwiftLanguage%20Playground.playground). It is the one presentation playground, with 39 numbered, independently runnable pages and one forward sequence ending at the Ubuntu demo.
+Open [`SwiftLanguage Playground.playground`](SwiftLanguage%20Playground.playground). It is the one presentation playground, with 40 numbered, independently runnable pages and one forward sequence ending at the Ubuntu demo.
 
 The WWDC Swift Tour supplies the teaching pattern: introduce a concrete need, reveal a small language feature, and show its effect. Our user directory, personal examples, and Linux demonstration supply the content. Numeric types, tuples, Unicode, ARC, ownership, actor reentrancy, and typed regexes sit beside the concepts they build on. There is no separate workbook or duplicate basics sequence.
+
+Pages 26–28 use the same simple offline `EmojiServer`. Successive requests return 🐧, 🐭, 🐻, and 🦁 after delays of 200, 100, 0, and 0 ms. Pages 26–27 launch four callers for the same URL: overlapping responses can overwrite the cache on page 26, while page 27 rechecks after `await` and returns the same cached emoji to every caller. Scheduling determines how many server requests start before the first response fills the cache.
+
+Page 28 then stores one shared task per URL before awaiting. Four callers produce one server request and receive the same emoji; later calls reuse the completed result, and failed requests can be retried.
 
 Page 18 demonstrates a constrained `Collection` extension with `uniqued()`, following protocols and generics. It removes duplicates through `Set`; it does not preserve input order.
 
 Pages use direct Swift feature names and short explanations. Familiar declarations appear under “Supporting Declarations.” Run pages manually while revealing the code. The HTML page shows its call site first and implementation below; async pages keep only their Xcode execution scaffolding in per-page `Sources` folders.
 
-Page 30 previews Argument Parser declarations as a labeled package fragment. Run the actual command after the Ubuntu handoff. The `makeUser` validation helper remains a teaching exercise, separate from the HTTP service.
+Page 31 previews Argument Parser declarations as a labeled package fragment. Run the actual command after the Ubuntu handoff. The `makeUser` validation helper remains a teaching exercise, separate from the HTTP service.
 
-Pages 33–34 explain SwiftPM’s directory layout, targets, products, and package dependencies. Pages 35–38 show Swift Testing: a single `@Test`, an intentional failure and correction, parameterized cases with `@Test(arguments:)`, repeated runs, and an async test using `#require`. Their real implementations are in [`Tests/TalkKitTests/TalkKitTests.swift`](Tests/TalkKitTests/TalkKitTests.swift); execute them through `swift test` during the Ubuntu demo.
+Pages 34–35 explain SwiftPM’s directory layout, targets, products, and package dependencies. Pages 36–39 show Swift Testing: a single `@Test`, an intentional failure and correction, parameterized cases with `@Test(arguments:)`, repeated runs, and an async test using `#require`. Their real implementations are in [`Tests/TalkKitTests/TalkKitTests.swift`](Tests/TalkKitTests/TalkKitTests.swift); execute them through `swift test` during the Ubuntu demo.
 
 Type-check all pages with the selected full Xcode installation:
 
@@ -47,7 +51,7 @@ swift test --filter greetingFormatsUsers --maximum-repetitions 3
 swift test --filter createdUserCanBeReadBack
 ```
 
-The parameterized test runs four input/expected-output pairs. Add a row to extend coverage. Page 36 explains how to make the first test fail temporarily, inspect its diagnostic, and restore the correct expectation.
+The parameterized test runs four input/expected-output pairs. Add a row to extend coverage. Page 37 explains how to make the first test fail temporarily, inspect its diagnostic, and restore the correct expectation.
 
 Run the web demonstration in two terminals:
 

@@ -23,7 +23,7 @@ The previous outline weakened that progression in four places:
 - The running order, numbered chapters, playground inventory, and later demo sequence described different routes through the material.
 - The examples kept changing domains: users, a connection state machine, a numeric total, a counter, an image cache, and HTML.
 
-The presentation lives in one 39-page `SwiftLanguage Playground.playground`, with one consecutive route. The numbered sections below explain that route. Deeper examples are placed beside their prerequisites in the same playground; the Markdown appendices are preparation notes. The WWDC talk anchors the teaching method rather than prescribing our exact chapter list or examples.
+The presentation lives in one 40-page `SwiftLanguage Playground.playground`, with one consecutive route. The numbered sections below explain that route. Deeper examples are placed beside their prerequisites in the same playground; the Markdown appendices are preparation notes. The WWDC talk anchors the teaching method rather than prescribing our exact chapter list or examples.
 
 ## Running order and disclosure contract
 
@@ -412,7 +412,7 @@ A short `async let` example can contrast overlapping child tasks with sequential
 
 ### One limit to retain in the main talk
 
-An actor prevents unsynchronized access to its isolated state. If an actor method itself suspends, other work can change that state before it resumes. State that limit in one sentence now; the two-cache-miss demonstration is available on pages 026–027, with preparation notes in Appendix B.
+An actor prevents unsynchronized access to its isolated state. If an actor method itself suspends, other work can change that state before it resumes. State that limit in one sentence now; the four-caller emoji demonstration is available on pages 026–028, with preparation notes in Appendix B.
 
 **Transition:** “The data and concurrency rules are in place. Libraries can now use those rules to offer compact APIs.”
 
@@ -422,7 +422,7 @@ An actor prevents unsynchronized access to its isolated state. If an actor metho
 
 ### Reveal 1: a result-builder call site
 
-Use playground page 028 for the small user-directory HTML declaration and generated output. Reveal its implementation further down the same page. Page 029 then applies result builders to typed regex captures. Explain that the library transforms the closure’s statements into a composed value. This is the one deliberate small example outside the user directory, chosen because the nested output is immediately visible.
+Use playground page 029 for the small user-directory HTML declaration and generated output. Reveal its implementation further down the same page. Page 030 then applies result builders to typed regex captures. Explain that the library transforms the closure’s statements into a composed value. This is the one deliberate small example outside the user directory, chosen because the nested output is immediately visible.
 
 Keep the implementation of `@resultBuilder`, the builder methods, and typed regex captures for optional discussion. In section 9, Hummingbird’s `RouterBuilder` provides the direct application to our service.
 
@@ -460,7 +460,7 @@ Be explicit that `create` assigns an ID and inserts the record without suspendin
 
 Show the actual `Package.swift` and source tree once. A target builds a module, and the package connects the targets and external dependencies. `TalkKit` holds shared models, three executable targets use the library, and `TalkKitTests` verifies behavior. Introduce `public` versus the default `internal` only as needed to cross that module boundary.
 
-Pages 033–034 show the directory layout, the target/product distinction, and the two steps for an external dependency: declare the package, then attach its product to the target that uses it. `Package.resolved` records selected revisions. Keep the short excerpts visible before opening the complete manifest on Ubuntu.
+Pages 034–035 show the directory layout, the target/product distinction, and the two steps for an external dependency: declare the package, then attach its product to the target that uses it. `Package.resolved` records selected revisions. Keep the short excerpts visible before opening the complete manifest on Ubuntu.
 
 ```sh
 swift package describe
@@ -470,7 +470,7 @@ swift run swift-talk
 
 ### Reveal 3: Swift Testing and test iteration
 
-Pages 035–038 show real examples from `Tests/TalkKitTests/TalkKitTests.swift`. Display the code in the playground and execute it with SwiftPM in the package directory. The playground itself is not a test runner.
+Pages 036–039 show real examples from `Tests/TalkKitTests/TalkKitTests.swift`. Display the code in the playground and execute it with SwiftPM in the package directory. The playground itself is not a test runner.
 
 1. Start with `greetingIncludesEmailWhenPresent`. Explain `@Test`, then `#expect`, and run the selected test.
 2. Temporarily change the expected greeting to `"Hello, Ada."`. Rerun the test and inspect the actual/expected values in the failure. Restore `"Hello, Ada <ada@example.com>."` and rerun it successfully.
@@ -569,25 +569,25 @@ Open [`SwiftLanguage Playground.playground`](SwiftLanguage%20Playground.playgrou
 | Missing information and failure | 007–012 | Email may be absent, a lookup may miss, and construction may reject input |
 | Shared identity and lifetime | 013–014 | Callers share one mutable store; strong and weak references explain its lifetime |
 | Capabilities and reuse | 015–021 | A request and user share a capability; constrained collection extensions remove duplicates, closures reuse behavior, ownership refines value handling, and Codable supplies a wire format |
-| Concurrent requests | 022–027 | Suspension leads to actor isolation and Sendable, then child tasks and the need to recheck state after awaiting |
-| Expressive libraries | 028–030 | Closures and types support HTML and regex builders; property wrappers describe a command line |
-| Modules and packages | 031–034 | Request/response types, access control, SwiftPM targets/products, and dependencies |
-| Swift Testing | 035–038 | Assertions, failure diagnostics, parameterized cases, repetitions, and async tests |
-| Linux demo | 039 | Build, test, and run the same package in Ubuntu |
+| Concurrent requests | 022–028 | Suspension leads to actor isolation and Sendable, then child tasks, rechecking state, and sharing in-flight requests |
+| Expressive libraries | 029–031 | Closures and types support HTML and regex builders; property wrappers describe a command line |
+| Modules and packages | 032–035 | Request/response types, access control, SwiftPM targets/products, and dependencies |
+| Swift Testing | 036–039 | Assertions, failure diagnostics, parameterized cases, repetitions, and async tests |
+| Linux demo | 040 | Build, test, and run the same package in Ubuntu |
 
 All deeper material stays in this same playground. Use ARC, ownership, reentrancy, and regex at the depth the audience and available time justify. The 62-minute timing above is the shorter version; allow the remaining time in a 75-minute slot for those deeper examples. This is one presentation, with no separate workbook to switch to.
 
 Page 002 retains the numeric examples from the locally edited Types page, and page 005 retains its tuple examples. The Unicode, ARC, ownership, reentrancy, and regex material is consolidated from the original presentation beside its prerequisites. Duplicate introductory examples have been removed.
 
-The async pages keep their Xcode runner in per-page `Sources/Runner.swift`; show the `demo()` function and model code. Page 028 presents its HTML declaration before revealing the library implementation on the same page. Page 030 labels its Argument Parser fragment as a package preview and prints the help command to run after the handoff.
+The async pages keep their Xcode runner in per-page `Sources/Runner.swift`; show the `demo()` function and model code. Page 029 presents its HTML declaration before revealing the library implementation on the same page. Page 031 labels its Argument Parser fragment as a package preview and prints the help command to run after the handoff.
 
-Page 032 includes the exact `User` and greeting declarations from `Sources/TalkKit/User.swift`. Page 031 explains `CreateUserRequest` and the separate ID-bearing `UserRecord`. Pages 033–038 add the package structure and real test examples before the Ubuntu handoff on page 039.
+Page 033 includes the exact `User` and greeting declarations from `Sources/TalkKit/User.swift`. Page 032 explains `CreateUserRequest` and the separate ID-bearing `UserRecord`. Pages 034–039 add the package structure and real test examples before the Ubuntu handoff on page 040.
 
 Run `python3 scripts/check-playgrounds.py` to check the single playground’s page order and type-check every page with Swift 6 and complete concurrency checking. It compiles per-page Sources separately to verify their public API boundary.
 
 Additional preparation:
 
-- [x] Consolidate the presentation into one playground with 39 consecutive pages.
+- [x] Consolidate the presentation into one playground with 40 consecutive pages.
 - [ ] Rehearse the 62-minute main route once, timing section 9 in particular.
 - [ ] Keep two compiler demonstrations: mutation of a `let` value and a missing `await` at the actor boundary. Revert intentional errors after each reveal.
 - [ ] Verify the Ubuntu editor, debugger, test explorer, and pre-resolved package dependencies.
@@ -677,57 +677,105 @@ Speaker note: this reveal follows the teaching style of Apple’s WWDC21 session
 
 ---
 
-## Appendix B. Actor reentrancy detour
+## Appendix B. Actor reentrancy with an emoji request
 
-Use only after section 7 establishes isolation and suspension. The image-cache example deliberately changes domain to examine one subtle guarantee; return to the user service afterwards.
+Pages 026–027 use the WWDC image-downloader structure with a smaller payload: an animal emoji. `EmojiCache` caches one emoji per URL. Its awaited `EmojiServer.emoji(for:)` call stands in for an HTTP response and runs offline. Each request to the animal endpoint returns another animal; the cache should keep the first stored response for that URL.
 
-### The difficult part: `await` means the world may have changed
-
-Actors protect their isolated state from simultaneous access, but they do not make an entire asynchronous method an indivisible transaction.
-
-- Synchronous code running on an actor runs to completion before another task can enter that actor.
-- At every `await`, the task may suspend and the actor may run another task.
-- When the original task resumes, the actor’s state may no longer match the assumptions made before the suspension.
-- This is actor reentrancy: it prevents blocking and deadlock, but it requires deliberate state-machine design.
-
-### Cache example: no data race, but still a logic bug
-
-The naive image cache looks reasonable:
+### The suspension point
 
 ```swift
-actor ImageCache {
-    private var values: [URL: Data] = [:]
+actor EmojiCache {
+    private var cache: [URL: String] = [:]
+    private let server = EmojiServer()
 
-    func image(from url: URL) async throws -> Data {
-        if let cached = values[url] {
+    func emoji(for url: URL) async throws -> String {
+        if let cached = cache[url] {
             return cached
         }
 
-        let downloaded = try await download(url)
+        let emoji = try await server.emoji(for: url)
 
-        // Another task may have filled the cache while we were suspended.
-        values[url] = downloaded
-        return downloaded
+        // Potential bug: the cache may have changed while suspended.
+        cache[url] = emoji
+        return emoji
     }
 }
 ```
 
-Two tasks can both observe a cache miss, both download the same URL, and then resume one after the other. The actor prevents the dictionary from being corrupted, but the later result can overwrite the earlier one. That is a logical race, not a low-level data race.
+Show only the cache method first. All four calls request the same URL. They can each observe an empty cache before suspending. When they resume, each writes its response even if another call has already filled the cache.
 
-The smallest correction is to check the invariant again after the suspension:
+### Four callers, overlapping requests
+
+All three pages use the same simple `EmojiServer`. It selects an animal at the start of each request, then delays its response:
+
+| Request arrival | Emoji | Response delay |
+|---|---|---:|
+| 1 | 🐧 | 200 ms |
+| 2 | 🐭 | 100 ms |
+| 3 | 🐻 | 0 ms |
+| 4 | 🦁 | 0 ms |
+
+There is no start barrier. The table describes successive server requests, not a promise that all four callers will start a request. A zero-delay response may fill the cache before the fourth caller enters, so request counts and returned animals can vary with scheduling.
+
+Start four `async let` calls and await all four results. Request numbers in the output reflect arrival at `EmojiServer`, which need not match the lexical order of the `async let` declarations. The two zero-delay responses can finish in either order.
+
+On page 026, inspect the `cache <-` writes and returned emojis. Overlapping requests write their own responses even when another response has already filled the cache. With the intended delay ordering, the penguin response arrives last and overwrites the animal already stored. Actor isolation prevents a data race but does not preserve the assumption that the cache is still empty.
+
+### The correction: recheck after awaiting
+
+Page 027 keeps the same helper and four calls, adding only the recheck:
 
 ```swift
-let downloaded = try await download(url)
+let emoji = try await server.emoji(for: url)
 
-if let cached = values[url] {
+if let cached = cache[url] {
     return cached
 }
 
-values[url] = downloaded
-return downloaded
+cache[url] = emoji
+return emoji
 ```
 
-For a production cache, a better design may store an in-flight `Task` per URL so concurrent callers share one download. That design still needs explicit rules for cancellation, failures, expiry, and invalidation.
+Now only the first response to populate the cache writes it. The other callers return that stored emoji, so the output reports **one distinct emoji** and one cache write. The winning animal depends on scheduling; the lesson is that all callers receive the same cached animal. Overlapping callers can still start redundant requests; coalescing in-flight requests is a separate design.
+
+The package’s `UserCache` regression test still checks the same invariant: a value inserted while the loader was suspended must survive when that loader resumes. Keep the package’s user model and the emoji illustration distinct.
+
+### Share the request before awaiting
+
+Page 028, **Shared Tasks**, stores `[URL: Task<String, Error>]`. The first caller creates the task and stores it before suspending. Later callers find that task and await its `value`. The task manages its waiters, so the cache needs no explicit continuation list and no cache recheck after `await`.
+
+```swift
+actor EmojiCache {
+    private var requests: [URL: Task<String, Error>] = [:]
+    private let server = EmojiServer()
+
+    func emoji(for url: URL) async throws -> String {
+        if let request = requests[url] {
+            return try await request.value
+        }
+
+        let request = Task {
+            try await server.emoji(for: url)
+        }
+        requests[url] = request
+
+        do {
+            return try await request.value
+        } catch {
+            // Only the creator removes a failed request, allowing a retry.
+            requests[url] = nil
+            throw error
+        }
+    }
+}
+
+```
+
+Run the same four calls: the server logs **one request**, and all four results are 🐧. A subsequent call also returns 🐧 without another request. Completed successful tasks remain in the dictionary as cached results. Only the creating call removes a failed task; all existing waiters observe its error, and a later call can retry. Keeping cleanup in the creator avoids an old waiter accidentally removing a newer retry.
+
+The server is identical on all three pages. Only the cache changes: storing the shared task reduces overlapping calls to one server request per URL. Different URLs have separate tasks.
+
+This unstructured `Task` is deliberately owned by the cache and shared across callers. Cancelling an individual caller does not cancel the shared request or promptly stop that caller waiting. This small example has no eviction or invalidation API; those would require an explicit lifetime policy.
 
 ### The memorable rule
 

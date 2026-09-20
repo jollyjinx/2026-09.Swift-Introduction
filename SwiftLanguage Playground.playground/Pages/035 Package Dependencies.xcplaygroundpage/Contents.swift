@@ -1,5 +1,5 @@
 /*:
-# 34 — Package Dependencies
+# 35 — Package Dependencies
 
 Declare a package dependency, then connect its product to the target that uses it.
 

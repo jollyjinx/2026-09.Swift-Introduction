@@ -1,5 +1,5 @@
 /*:
-# 31 — Request and Response Models
+# 32 — Request and Response Models
 
 The client submits `CreateUserRequest`. The server assigns an ID and returns `UserRecord`. `User` remains the plain model.
 */

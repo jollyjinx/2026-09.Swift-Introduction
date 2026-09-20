@@ -1,5 +1,5 @@
 /*:
-# 29 — Regular Expressions
+# 30 — Regular Expressions
 
 Regex literals match text. `RegexBuilder` composes patterns from Swift values. `TryCapture` converts captures to domain types.
 */

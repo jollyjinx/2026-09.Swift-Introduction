@@ -1,5 +1,5 @@
 /*:
-# 38 — Async Tests and Require
+# 39 — Async Tests and Require
 
 Test functions can be `async` and `throws`.
 `#require` unwraps an optional or stops the test when a prerequisite fails.

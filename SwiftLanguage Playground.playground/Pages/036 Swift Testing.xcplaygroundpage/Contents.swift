@@ -1,5 +1,5 @@
 /*:
-# 35 — Swift Testing
+# 36 — Swift Testing
 
 `@Test` declares a test. `#expect` checks an expression and reports its values on failure.
 
