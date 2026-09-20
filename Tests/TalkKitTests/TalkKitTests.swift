@@ -7,9 +7,26 @@ import Testing
     #expect(greeting(for: user) == "Hello, Ada <ada@example.com>.")
 }
 
-@Test func greetingHandlesMissingEmail() {
-    let user = User(name: "Grace", email: nil)
-    #expect(greeting(for: user) == "Hello, Grace.")
+@Test(arguments: [
+    (User(name: "Ada", email: "ada@example.com"),
+     "Hello, Ada <ada@example.com>."),
+    (User(name: "Grace", email: nil), "Hello, Grace."),
+    (User(name: "Élodie", email: nil), "Hello, Élodie."),
+    (User(name: "李雷", email: "li@example.com"),
+     "Hello, 李雷 <li@example.com>."),
+])
+func greetingFormatsUsers(user: User, expected: String) {
+    #expect(greeting(for: user) == expected)
+}
+
+@Test func createdUserCanBeReadBack() async throws {
+    let store = UserStore()
+    _ = await store.create(CreateUserRequest(name: "Ada", email: nil))
+
+    let users = await store.allUsers()
+    let user = try #require(users.first)
+    #expect(user.id == 1)
+    #expect(user.name == "Ada")
 }
 
 @Test func cacheRechecksStateAfterAwait() async {

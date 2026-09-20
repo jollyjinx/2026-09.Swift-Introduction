@@ -4,144 +4,174 @@ Presentation structure and speaker notes for programmers coming from other langu
 
 ## Talk profile
 
-- **Audience:** programmers who already know at least one other language; no prior Swift or Apple-platform experience assumed.
-- **Goal:** give the audience a useful mental model of Swift and enough concrete examples to decide where it fits in their own work.
-- **Suggested length:** 60–75 minutes, including a short live-coding segment and questions.
-- **Central message:** Swift starts with approachable, readable syntax, then scales into a type-safe systems language for applications, services, command-line tools, WebAssembly, and increasingly constrained or embedded targets.
-- **Teaching method:** begin with immediate feedback in Swift Playground on macOS, then move the same code into a SwiftPM project in VS Code on Ubuntu. The audience sees both the language and the development environments in action.
+- **Audience:** programmers who already know at least one other language, with no Swift or Apple-platform experience assumed.
+- **Goal:** let the audience read a small Swift program and understand why its language features appear.
+- **Length:** 62 minutes of prepared material plus 3–13 minutes for questions or selected detours.
+- **Through-line:** grow a `User` value into a model shared by a command-line client and a Linux HTTP service.
+- **Environments:** develop the language model in the macOS playground, then switch once to the prepared SwiftPM package in VS Code on Ubuntu.
 
-## Running order
+## Teaching reference and diagnosis
 
-1. Why another programming language?
-2. First contact in Swift Playground: expressions, types, and compiler feedback
-3. Value types and controlled mutation
-4. Errors, optionals, enums, and safety
-5. Code organization with modules and Swift Package Manager
-6. Classes and reference semantics
-7. Protocols, generics, extensions, and collection algorithms
-8. The environment change: open the package in VS Code on Ubuntu
-9. Concurrency: tasks, actors, and what can change across `await`
-10. Extensibility and progressive disclosure
-11. Native performance, Linux deployment, and binary size
-12. Platforms, interoperability, and real projects
-13. Open development, trade-offs, and takeaways
+The reference is [A Swift Tour: Explore Swift’s features and design, WWDC24](https://developer.apple.com/videos/play/wwdc2024/10184/). Its chapter sequence runs from values (1:32), through errors and optionals (4:26), organization (9:47), classes (11:58), protocols (14:06), concurrency (18:33), and extensibility (23:13). The supplied YouTube timestamp, 1:26, sits just before the value-type introduction. This review used Apple’s transcript and code examples for that same session.
 
-## Demonstration arc: two environments, one codebase
+My reading of its teaching technique: keep a recognizable application in view, expose a limitation, make a small change, and show the consequence. Use that technique as the anchor for our own presentation, retaining the user-directory example, personal projects, and Linux demo. The order below adapts it to the existing playground-to-Ubuntu transition.
 
-The talk should not introduce Swift only through finished slides. Let the audience watch the language respond to code, mistakes, and changes.
+The previous outline weakened that progression in four places:
 
-### Part one: Swift Playground on macOS
+- The first `User` declaration already required structs, optional types, protocols, and concurrency terminology. Its greeting also required function syntax and `guard let`.
+- “First contact” continued straight into tuples, typed regex captures, JSON encoding, and a result-builder DSL.
+- The running order, numbered chapters, playground inventory, and later demo sequence described different routes through the material.
+- The examples kept changing domains: users, a connection state machine, a numeric total, a counter, an image cache, and HTML.
 
-Open the prepared playground and grow from expressions into a small `User` model one concept at a time. Keep each example small enough that its result is immediately visible. The progression is a presentation-sized adaptation of [The Swift Programming Language — Language Guide](https://docs.swift.org/latest/documentation/the-swift-programming-language/): fundamentals first, then modeling, abstraction, memory, and concurrency.
+The presentation lives in one 39-page `SwiftLanguage Playground.playground`, with one consecutive route. The numbered sections below explain that route. Deeper examples are placed beside their prerequisites in the same playground; the Markdown appendices are preparation notes. The WWDC talk anchors the teaching method rather than prescribing our exact chapter list or examples.
 
-Use the playground’s completion, diagnostics, result display, and console as part of the explanation. Deliberately trigger two or three useful compiler errors. The audience should see that the compiler participates in the design process.
+## Running order and disclosure contract
 
-Prepare each stage as a separate playground page or checkpoint. Live typing should demonstrate the tool without making the talk depend on flawless typing.
+| Section | Audience’s next question | New idea | Minutes |
+|---|---|---|---:|
+| 1 | What are we building? | A user directory and two environments | 2 |
+| 2 | What does ordinary Swift look like? | Bindings, inferred types, interpolation | 4 |
+| 3 | How do I group and use the data? | Structs, arrays, functions, a loop | 6 |
+| 4 | What if data is missing or invalid? | Optionals, then enums and throwing functions | 6 |
+| 5 | What if two callers need the same state? | Class identity and explicit initialization | 4 |
+| 6 | How can this code serve more than one type? | Protocols, extensions, one generic, Codable | 7 |
+| 7 | What if requests overlap? | Tasks, suspension, actors, Sendable | 7 |
+| 8 | How do libraries make this expressive? | Closures, result-builder use, property-wrapper use | 4 |
+| 9 | Can we build and test the same ideas on Linux? | SwiftPM, Swift Testing, the prepared server and client | 15 |
+| 10 | What does shipping it involve? | Native deployment and one measured comparison | 4 |
+| 11 | Where would I use it? | Personal examples, limits, and takeaways | 3 |
 
-The prepared `SwiftLanguage Playground.playground` uses this page order:
+For each reveal: state the need, show the smallest code change, predict the result, then run it. Keep the previous checkpoint available. Present completed code only after its pieces have been introduced.
 
-1. First contact and immediate feedback
-2. Immutable and mutable bindings; integer and floating-point families; `Bool`, `String`, `Character`; explicit conversion; and tuples
-3. Optionals, unwrapping, and defaults
-4. Operators, closed ranges, half-open ranges, and pattern matching
-5. Unicode-correct strings and characters
-6. Arrays, sets, and dictionaries
-7. Control flow and `switch` patterns
-8. Functions, argument labels, defaults, and tuple results
-9. Closures and collection transformations
-10. Enumerations, associated values, and exhaustive switching
-11. Struct values and class identities
-12. Stored and computed properties, plus mutating methods
-13. Initialization, normalization, invariants, and failable initializers
-14. Class inheritance, designated initialization, and convenience initialization
-15. Optional chaining
-16. Typed errors, pattern-matched recovery, and `defer`
-17. Extensions
-18. Protocols, protocol extensions, `some`, and `any`
-19. Generic functions, containers, constraints, and subscripts
-20. Collection value semantics and copy-on-write
-21. Automatic Reference Counting, `weak`, and `deinit`
-22. Borrowing, exclusive `inout` mutation, and the path toward `Span`
-23. Structured concurrency with tasks, `async`, `await`, and `async let`
-24. Actor isolation and `Sendable`
-25. Actor reentrancy: observe the stale cache overwrite across `await`
-26. Re-check actor state after suspension before committing a result
-27. Typed regex literals, functional builders, and converted captures
-28. `Codable` with `JSONEncoder` and `JSONDecoder`
-29. Result builders and a small DSL, leading into Hummingbird’s route builder
-30. The switch to Ubuntu, SwiftPM, Argument Parser, and the Hummingbird demo
+Use at most one substantial new language idea per reveal. A section may contain several reveals, but they should not appear on screen together for the first time. Introduce normal functions before closure shorthand, ordinary errors before typed throws, a concrete conformance before a generic constraint, and actor isolation before reentrancy.
 
-The pages are intentionally finer-grained than slides. Skip pages when time is short; do not merge unrelated concepts into a page merely to reduce the page count.
+Some standard-library names necessarily arrive before their full machinery: explain `: Error` as “this enum can be thrown” in section 4, then revisit the conformance syntax in section 6. That is the one explicit early protocol preview. Keep `Codable`, `Sendable`, `some`, and `any` out of the opening declaration.
 
-### Part two: VS Code on Ubuntu
-
-Move from experimentation to a normal project without changing the language or rewriting the model:
-
-1. Open a prepared SwiftPM package containing the same `User` type.
-2. Show `Package.swift`, the library, three executable products, test target, and pinned package dependencies.
-3. Use the Swift extension’s completion, navigation, diagnostics, test integration, and debugger.
-4. Run `swift build`, `swift test`, and `swift run swift-talk` in the integrated terminal.
-5. Show the generated help from `swift-talk-client --help` and point out `@Option`, `@Flag`, and `@Argument`.
-6. Start `swift-talk-server`, then list and create users with the dedicated client.
-7. Point from Hummingbird’s result-builder route DSL to the shared Codable models and the `UserStore` actor.
-8. Contrast the actor’s atomic create operation with the reentrant cache method that suspends at `await`.
-9. Finish with the Linux release build and the static-versus-dynamic binary-size comparison.
-
-The transition makes two points without a separate argument: Swift development does not require Xcode, and SwiftPM gives the Apple and Linux environments the same project boundary.
-
-Use one model across both environments so the tool switch does not reset the audience’s mental context. The language should become more powerful as the example grows, while the domain remains familiar.
+For a 60-minute slot, shorten the deeper explanations of ARC, ownership, and reentrancy by five minutes and keep three minutes for questions. For 75 minutes, add at most five minutes of depth and retain eight minutes for questions. Keep the SwiftPM and testing sequence: it shows how the examples become maintainable code.
 
 ---
 
-## 1. Why another programming language?
+## 1. The destination: a small user directory
 
-### Opening question
+Say what the audience will build before naming language features:
 
-> What would you choose if you wanted the readability of a high-level language, the safety of a modern type system, and the deployment model of a native systems language?
+> We’ll represent a user, handle missing information, share the data between requests, and run a client and server on Linux.
 
-### Establish the comparison frame
+Show a small diagram or terminal screenshot with `client → HTTP server → user directory`. Keep source code hidden for this preview. The successful request gives the audience a destination without requiring them to read the finished application.
 
-- For a C/C++ programmer: familiar control over data representation and native binaries, with more protection from common memory errors.
-- For a Java/Kotlin programmer: optionals, protocols, value types, and native deployment instead of a mandatory garbage-collected virtual machine.
-- For a Go programmer: simple executable deployment and approachable concurrency, with a richer type system and more expressive value modeling.
-- For a Rust programmer: compile-time safety and performance are familiar goals; Swift reaches them with a different ownership and ergonomics trade-off.
-- For a Python programmer: concise syntax and interactive development remain available, while the compiler and type system can provide much stronger guarantees.
+Give Swift’s origin in one sentence: introduced by Apple in 2014, open-sourced in 2015. Save the platform matrix and comparisons with other languages until there is code to compare.
 
-### Swift’s origin and direction
-
-- Introduced by Apple in 2014, then open-sourced in 2015.
-- Started strongly associated with Apple platforms.
-- Has grown into a general-purpose language for client applications, servers, command-line tools, WebAssembly, and embedded experimentation.
-- It is still actively evolving: language proposals are discussed publicly through Swift Evolution.
-
-Speaker note: avoid presenting Swift as “just the new Objective-C” or “only an iOS language.” The interesting question is how far one language can travel while keeping its safety and performance model coherent.
+**Transition:** “Start with just the name we want to display.”
 
 ---
 
-## 2. First contact in Swift Playground
+## 2. A value, a name, and immediate feedback
 
-### Begin with the development environment
-
-Open Swift Playground on macOS before showing the syntax summary. Start with a blank playground, enlarge the editor and result areas for the projector, and run one expression. Then introduce the `User` model below through several small edits.
-
-The purpose of this segment is to make the feedback loop visible:
-
-- code completion while entering an API;
-- inferred types and inline results;
-- diagnostics at the line that violates a rule;
-- the console for ordinary program output;
-- rerunning the playground after a small change.
-
-Speaker note: Apple’s WWDC24 session “A Swift Tour” uses a useful progression from values to errors, code organization, classes, protocols, concurrency, and extensibility. Follow that progression, but use Swift Playground for the exploratory first half and VS Code on Ubuntu for the package and server half.
-
-### A small example
+Open the main macOS playground at page 001 at projector size. Reveal these lines separately:
 
 ```swift
-struct User: Codable, Sendable {
+let name = "Ada"
+print(name)
+print("Hello, \(name).")
+```
+
+Explain `let`, then inferred `String`, then interpolation. The first screen has no user-defined type, annotations, or imports.
+
+Next, use an integer to make assignment and mutation visible:
+
+```swift
+var count = 1
+let savedCount = count
+count += 1
+print(count)       // 2
+print(savedCount)  // 1
+```
+
+Temporarily attempt `savedCount += 1` and read the compiler diagnostic. Restore the runnable checkpoint immediately. Establish that `let` fixes a binding and `var` permits mutation; return to what that means for references in section 5.
+
+Avoid a catalog of every numeric type, operator, or string API. The audience already knows how ordinary arithmetic works.
+
+**Transition:** “A user will have more than a name. Let’s group the data.”
+
+---
+
+## 3. From individual values to a user
+
+### Reveal 1: a struct
+
+```swift
+struct User {
+    var name: String
+}
+
+var original = User(name: "Ada")
+var copy = original
+copy.name = "Grace"
+print(original.name)  // Ada
+print(copy.name)      // Grace
+```
+
+Introduce `struct`, a stored property, and construction. Then run the copy example. The temporary mutable property makes the effect observable; freeze the model once we reach the final data shape in section 4.
+
+### Reveal 2: a collection of values
+
+```swift
+var users = [original]
+var otherUsers = users
+otherUsers.append(copy)
+print(users.count)       // 1
+print(otherUsers.count)  // 2
+```
+
+The same independent-value behavior applies to the array. Mention that copy-on-write can share backing storage until mutation requires separation, then return to observable behavior. Borrowing, `inout`, noncopyable values, and `Span` belong in a later performance discussion.
+
+### Reveal 3: a named operation
+
+```swift
+func greeting(for user: User) -> String {
+    return "Hello, \(user.name)."
+}
+
+for user in otherUsers {
+    print(greeting(for: user))
+}
+```
+
+Explain the parameter type, return type, and the `for:` call-site label. The loop makes use of the collection without requiring closures yet.
+
+**Transition:** “Some users have an email address, and some do not. How do we represent that honestly?”
+
+---
+
+## 4. Missing information and rejected input
+
+### Reveal 1: an optional property
+
+Replace the previous struct with this next checkpoint:
+
+```swift
+struct User {
     let name: String
     let email: String?
 }
 
+let ada = User(name: "Ada", email: "ada@example.com")
+let grace = User(name: "Grace", email: nil)
+```
+
+Make the stored fields immutable now that we use each `User` as a data value. Explain `String?` as either a string or absence. First show `if let` on its own:
+
+```swift
+if let email = ada.email {
+    print(email)
+} else {
+    print("No email address")
+}
+```
+
+Then replace `greeting(for:)` with the version used in `TalkKit`:
+
+```swift
 func greeting(for user: User) -> String {
     guard let email = user.email else {
         return "Hello, \(user.name)."
@@ -151,39 +181,434 @@ func greeting(for user: User) -> String {
 }
 ```
 
-### What to point out
+`guard` is now a change in control flow around a familiar optional. Run the greeting for both users. Optional chaining and `??` can wait for a concrete call site that needs them.
 
-- Type inference keeps ordinary code short without making types disappear.
-- `struct` gives a value type by default.
-- `String?` makes the absence of an email explicit in the type.
-- `guard` makes the failure path visible and leaves the success path unindented.
-- `Codable` and `Sendable` express capabilities and concurrency intent through protocols.
-- The same basic syntax can appear in an app, a server, a CLI, or a test target.
-
-### Syntax tour
-
-- `let` for immutable bindings; `var` for mutable bindings.
-- Functions have labeled parameters by default, making call sites readable.
-- Enums can carry data and support exhaustive pattern matching.
-- Closures, extensions, generics, protocols, and error handling are part of the normal language rather than separate frameworks.
-
-### Tuples: several values without inventing a type
+### Reveal 2: a lookup that may find nothing
 
 ```swift
-func splitName(_ fullName: String) -> (first: String, last: String?) {
-    let parts = fullName.split(separator: " ", maxSplits: 1).map(String.init)
-    return (parts[0], parts.count > 1 ? parts[1] : nil)
+let usersByName = ["Ada": ada, "Grace": grace]
+let found = usersByName["Margaret"]
+
+if let user = found {
+    print(greeting(for: user))
+} else {
+    print("User not found")
 }
-
-let name = splitName("Grace Hopper")
-print(name.first)
-
-let (first, last) = name
 ```
 
-- Tuple elements may be named and destructured.
-- They are useful for small, local groupings and multiple return values.
-- Use a struct when the value has lasting domain meaning, invariants, or behavior.
+Introduce dictionary key/value syntax here. Its optional lookup result reuses the idea just learned. No new error mechanism is needed to represent an ordinary missing entry.
+
+### Reveal 3: an operation that can reject input
+
+A separate construction helper provides a small error-handling exercise:
+
+```swift
+enum UserInputError: Error {
+    case emptyName
+}
+
+func makeUser(name: String, email: String?) throws -> User {
+    guard !name.isEmpty else {
+        throw UserInputError.emptyName
+    }
+    return User(name: name, email: email)
+}
+```
+
+Reveal the enum first, then `throw` and `throws`, then the caller:
+
+```swift
+do {
+    let user = try makeUser(name: "", email: nil)
+    print(greeting(for: user))
+} catch {
+    print("Could not create user:", error)
+}
+```
+
+The distinction is the API’s meaning: an optional lookup can produce no value, while a throwing operation reports why it failed. Both require the caller to account for the outcome. Associated error values and exhaustive `switch` recovery are optional expansions after this works.
+
+**Presenter boundary:** `makeUser` is a teaching exercise in this outline. The checked-in service currently uses its own request model and does not enforce this helper’s validation rule. Do not claim the server rejects empty names unless that behavior is separately implemented and tested.
+
+**Transition:** “We can pass independent user values around. The service also needs one directory that multiple callers can update.”
+
+---
+
+## 5. Shared identity has a different meaning
+
+Keep the familiar `User` model and introduce a synchronous store sketch:
+
+```swift
+final class UserStore {
+    private var users: [User]
+
+    init(seed: [User]) {
+        users = seed
+    }
+
+    func add(_ user: User) {
+        users.append(user)
+    }
+
+    func allUsers() -> [User] {
+        return users
+    }
+}
+
+let store = UserStore(seed: [ada])
+let sameStore = store
+sameStore.add(grace)
+print(store.allUsers().count)  // 2
+print(store === sameStore)    // true
+```
+
+Reveal the class and initializer before the aliasing example. Explain `private` at the property it protects and `final` briefly as preventing subclassing. A `let` reference keeps the same object but does not freeze that object’s mutable properties.
+
+Give ARC one sentence: references keep an instance alive, and releasing references allows reclamation when no strong ownership remains. Weak references, retain cycles, inheritance, and convenience initializers are optional follow-ups.
+
+This is a single-caller teaching sketch. In section 7 the same store becomes an actor. The package’s store adds IDs and request/response types later.
+
+**Transition:** “Our types are concrete so far. Now let’s describe a capability that more than one type can offer.”
+
+---
+
+## 6. Capabilities, reuse, and a format for the wire
+
+### Reveal 1: a protocol attached to existing code
+
+```swift
+protocol Named {
+    var name: String { get }
+}
+
+extension User: Named {}
+```
+
+Explain the requirement before showing the conformance. `extension` adds a capability to the existing declaration. Connect this syntax to the earlier `UserInputError: Error`.
+
+### Reveal 2: a second concrete need, then a generic
+
+A client submits a request to create a user. Show the small request type that also exists in `TalkKit`:
+
+```swift
+struct CreateUserRequest {
+    let name: String
+    let email: String?
+}
+
+extension CreateUserRequest: Named {}
+```
+
+Both users and requests need a display label. First show a concrete `label(for user: User)` returning `user.name`. Then replace it with:
+
+```swift
+func label<Value: Named>(for value: Value) -> String {
+    return value.name
+}
+
+print(label(for: ada))
+print(label(for: CreateUserRequest(name: "Margaret", email: nil)))
+```
+
+The generic constraint earns its place because two concrete types now use the same operation. Keep `some`, `any`, associated types, conditional conformances, and generic containers in the appendix. `Named` and `label` are teaching helpers, not an extra abstraction required by the service.
+
+### Reveal 3: a constrained collection extension
+
+Playground page 018 adds the WWDC-style `uniqued()` method to `Collection` after the audience has met protocols and generic constraints. Start with repeated user names and the need to remove duplicates:
+
+```swift
+extension Collection where Element: Hashable {
+    func uniqued() -> [Element] {
+        let unique = Set(self)
+        return Array(unique)
+    }
+}
+
+let names = ["Ada", "Grace", "Ada", "Margaret", "Grace"]
+print(names.uniqued().sorted())
+```
+
+Explain the pieces in order: `Collection` is the protocol being extended; `Element` is its element type; `where Element: Hashable` makes the method available when the element type supports the hashing and equality needed by `Set`. The result is an array of the same element type. Run the same method on integer IDs to demonstrate reuse.
+
+The conversion through `Set` does not preserve input order. The example sorts only for predictable output; `uniqued()` itself promises duplicate removal, not stable ordering. This extends the earlier protocol-conformance example into adding reusable behavior to standard-library collections.
+
+### Reveal 4: a closure is an inline function
+
+Return to a known user collection and the greeting function:
+
+```swift
+let greetings = [ada, grace].map { user in
+    greeting(for: user)
+}
+print(greetings)
+```
+
+Relate this to the earlier loop and function. Name the closure parameter before optionally showing `$0`. Avoid introducing `map`, `filter`, `reduce`, generics, and shorthand in one expression.
+
+### Further control over values
+
+Playground page 020 shows borrowing and exclusive `inout` mutation after functions and collection operations are familiar. Use it when the audience wants to understand how value semantics supports more demanding code. It is a deeper view of the existing value model.
+
+### Reveal 5: a standard capability with a practical payoff
+
+Add serialization only after the audience knows what a conformance means:
+
+```swift
+import Foundation
+
+extension User: Codable {}
+```
+
+In the same source file as the struct, Swift can synthesize this conformance from its stored properties. Then reveal the encoding call and run it:
+
+```swift
+let data = try JSONEncoder().encode(ada)
+print(String(decoding: data, as: UTF8.self))
+let decoded = try JSONDecoder().decode(User.self, from: data)
+print(greeting(for: decoded))
+```
+
+Use the already introduced `do`/`catch` when demonstrating failure handling. Explain `User.self` as passing the type to the decoder. `Codable` combines `Encodable` and `Decodable`; the selected encoder determines the representation. JSON is the client/server agreement in our demo.
+
+The package writes `Codable` directly on its model declarations. Show that these are two ways to express the same conformance, so the later file does not look like a different design.
+
+**Transition:** “The wire format is ready. What happens when two requests touch the shared store at once?”
+
+---
+
+## 7. Requests can overlap
+
+### Reveal 1: a task can suspend
+
+Explain tasks as units of asynchronous work. Introduce `async` on a function and `await` at a call site as the possibility of suspension. An `await` does not itself promise a new thread or parallel execution. Use a prepared async caller, keeping playground execution scaffolding folded away.
+
+### Reveal 2: the same store becomes an actor
+
+Reopen the class from section 5. Two concurrent request handlers must not mutate its array without synchronization. Change `final class UserStore` to `actor UserStore`, leaving its methods synchronous internally.
+
+Call it from the prepared async context:
+
+```swift
+await store.add(grace)
+let users = await store.allUsers()
+print(users.count)
+```
+
+Explain why calls across the isolation boundary now need `await`. The actor owns the mutable collection. Each method shown completes its isolated work without an internal suspension point.
+
+### Reveal 3: values crossing the boundary
+
+Add the checked conformance to our value model:
+
+```swift
+extension User: Sendable {}
+```
+
+Now `Sendable` has a purpose: these values can safely cross isolation boundaries. Our stored `String` and optional `String` values support that conformance. Keep the compiler’s concurrency checking enabled; never make the demonstration work by adding `@unchecked Sendable`.
+
+The working checkpoint includes this explicit conformance before running the actor calls. An internal struct like this can also acquire implicit sendability from its stored properties, so do not rely on omitting the conformance to produce an error. For the live compiler demonstration, omit `await` from a cross-actor call, read the diagnostic, then restore it.
+
+A short `async let` example can contrast overlapping child tasks with sequential awaits after the basic actor call is understood. Keep task groups, cancellation machinery, and executor details out of the main route.
+
+### One limit to retain in the main talk
+
+An actor prevents unsynchronized access to its isolated state. If an actor method itself suspends, other work can change that state before it resumes. State that limit in one sentence now; the two-cache-miss demonstration is available on pages 026–027, with preparation notes in Appendix B.
+
+**Transition:** “The data and concurrency rules are in place. Libraries can now use those rules to offer compact APIs.”
+
+---
+
+## 8. Expressive APIs after ordinary code
+
+### Reveal 1: a result-builder call site
+
+Use playground page 028 for the small user-directory HTML declaration and generated output. Reveal its implementation further down the same page. Page 029 then applies result builders to typed regex captures. Explain that the library transforms the closure’s statements into a composed value. This is the one deliberate small example outside the user directory, chosen because the nested output is immediately visible.
+
+Keep the implementation of `@resultBuilder`, the builder methods, and typed regex captures for optional discussion. In section 9, Hummingbird’s `RouterBuilder` provides the direct application to our service.
+
+### Reveal 2: a property wrapper at its use site
+
+Preview just these two stored properties from the prepared client:
+
+```swift
+@Flag var json = false
+@Argument var name: String?
+```
+
+These declarations use Argument Parser. The annotations let the library supply parsing behavior for the familiar property types. After switching to Ubuntu, show the generated help before opening the complete command type. The wrapper implementation and macros are optional library-author material.
+
+**Transition:** “We have met the language constructs in the finished program. Let’s move to ordinary source files and run it on Linux.”
+
+---
+
+## 9. Swift Package Manager, Swift Testing, and the Linux demo
+
+### Reveal 1: match the sketches to the prepared package
+
+Open VS Code on Ubuntu and show the model before the whole repository. The pedagogical sketches above progressively approach these files; they are not a claim that every intermediate helper ships in the package.
+
+| Familiar concept | Prepared implementation | Small addition to explain |
+|---|---|---|
+| `User` and `greeting(for:)` | `Sources/TalkKit/User.swift` | `public` exposes the library API; `Equatable` supports value comparisons in tests |
+| A submission containing name and optional email | `CreateUserRequest` in `UserService.swift` | The same `Codable`, `Equatable`, and `Sendable` conformances |
+| A user returned by the service | `UserRecord` in `UserService.swift` | A server-assigned integer ID; `Identifiable` describes that ID |
+| One actor-owned directory | `UserStore` in `UserService.swift` | Records keyed by ID, an ID counter, and `create` rather than the sketch’s `add` |
+
+Be explicit that `create` assigns an ID and inserts the record without suspending internally. Skip the convenience seed initializer’s `map`, key-path, and tuple details on first reading. They are implementation detail, not a fresh language chapter.
+
+### Reveal 2: Swift Package Manager
+
+Show the actual `Package.swift` and source tree once. A target builds a module, and the package connects the targets and external dependencies. `TalkKit` holds shared models, three executable targets use the library, and `TalkKitTests` verifies behavior. Introduce `public` versus the default `internal` only as needed to cross that module boundary.
+
+Pages 033–034 show the directory layout, the target/product distinction, and the two steps for an external dependency: declare the package, then attach its product to the target that uses it. `Package.resolved` records selected revisions. Keep the short excerpts visible before opening the complete manifest on Ubuntu.
+
+```sh
+swift package describe
+swift build
+swift run swift-talk
+```
+
+### Reveal 3: Swift Testing and test iteration
+
+Pages 035–038 show real examples from `Tests/TalkKitTests/TalkKitTests.swift`. Display the code in the playground and execute it with SwiftPM in the package directory. The playground itself is not a test runner.
+
+1. Start with `greetingIncludesEmailWhenPresent`. Explain `@Test`, then `#expect`, and run the selected test.
+2. Temporarily change the expected greeting to `"Hello, Ada."`. Rerun the test and inspect the actual/expected values in the failure. Restore `"Hello, Ada <ada@example.com>."` and rerun it successfully.
+3. Open `greetingFormatsUsers`. `@Test(arguments:)` applies one test body to four paired inputs and expected outputs, covering present and absent email plus Unicode names. Add a row instead of copying the test body. Each case has separate diagnostics.
+4. Contrast varying arguments with rerunning the same cases: use `--maximum-repetitions 3` to repeat the selected test run three times.
+5. Show `createdUserCanBeReadBack`, an `async throws` test with its own actor. `try #require(users.first)` stops the test if its prerequisite is missing; subsequent `#expect` calls verify the record.
+
+```sh
+swift test --filter greetingIncludesEmailWhenPresent
+swift test --filter greetingFormatsUsers
+swift test --filter greetingFormatsUsers --maximum-repetitions 3
+swift test --filter createdUserCanBeReadBack
+swift test
+```
+
+Keep the checked-in tests passing. The deliberate failure is a temporary presenter edit to the expectation, not a production-code change. The actual test target contains the final examples, so the Ubuntu demo uses the same code as the presentation.
+
+Reference: [Swift Testing](https://developer.apple.com/xcode/swift-testing), [parameterized tests](https://developer.apple.com/documentation/testing/parameterizedtesting), and [SwiftPM target definitions](https://developer.apple.com/documentation/packagedescription/target).
+
+### Reveal 4: the client’s visible behavior
+
+In two prepared terminals:
+
+```sh
+swift run swift-talk-client --help
+swift run swift-talk-server
+```
+
+Then, with the server running, use the other terminal:
+
+```sh
+swift run swift-talk-client
+swift run swift-talk-client Margaret --email margaret@example.com
+swift run swift-talk-client --json
+```
+
+Open the client’s declaration after showing the help. `AsyncParsableCommand` supplies a framework entry point and `@main` selects it. Its `run() async throws` combines suspension and error propagation already introduced separately.
+
+### Reveal 5: trace one create request
+
+Follow a single request through the source instead of browsing every route:
+
+1. The client encodes `CreateUserRequest` as JSON.
+2. Hummingbird decodes it in the `Post("/users")` closure.
+3. The handler awaits `store.create(input)` across the actor boundary.
+4. The store assigns an ID and returns a `UserRecord`.
+5. The handler encodes the response and the client displays it.
+
+Now show the enclosing `RouterBuilder` with `Get` and `Post`. Identify the result-builder declaration, ordinary closures, `try`, `await`, and shared models as features the audience has already met.
+
+Use [the server/client runbook](docs/server-client-demo.md) for operational commands and cross-machine fallback. The stage order comes from this outline. If live editing fails, switch to the completed checkpoint and continue with the same request.
+
+**Transition:** “It runs on Linux. What do we actually ship?”
+
+---
+
+## 10. Native deployment, with a measured example
+
+Run the prepared `scripts/compare-linux-binaries.sh` comparison, or show output captured from the same toolchain and machine if build time would break the flow. Explain the executable and its required shared libraries with `file` and `ldd`.
+
+Use the already recorded talk-package measurements as historical evidence: on Ubuntu 24.04 ARM64 with Swift 6.4, the unstripped `swift-talk` release executable measured about 127 KB with the dynamic Swift runtime and 9.6 MB with `--static-swift-stdlib`. Label the toolchain and configuration and refresh the measurement for the event. These numbers describe `swift-talk`, not the Hummingbird server or every Swift program.
+
+The audience should leave knowing the deployment trade-off: a small executable can rely on installed shared libraries; embedding Swift’s standard library increases its size and reduces that runtime dependency. System libraries can remain dynamic in either case.
+
+Use `hetzner-dyndns-cgi` as a brief real deployment example. Keep its full build script, Foundation size discussion, `-Osize`, borrowing, and `Span` in the reference material. Do not open a second codebase during the main live sequence.
+
+**Transition:** “This is the same shape as tools and services I already run.”
+
+---
+
+## 11. Where the example leads
+
+Choose two personal examples for the closing three minutes. A useful pair is `modbus2mqtt` for typed networking data and `scannerserver` for a Linux service with actor-owned state. Keep `sma2mqtt`, `hetzner-dyndns-cgi`, and Apple’s Password Monitoring case study available in Appendix E.
+
+Tie comparisons with familiar languages to the code just seen: independent struct/collection values, explicit absence and failure, checked capabilities, native executables, and isolated mutable state. Avoid replaying a feature inventory.
+
+Close with three takeaways:
+
+1. Start with concrete values and add language mechanisms when the problem needs them.
+2. The type system makes important boundaries visible, including missing data, failure, and concurrent access.
+3. The same model can travel from an interactive experiment to a client and Linux service.
+
+Mention that deployment targets and library ecosystems differ in maturity. Consult the current Swift.org support matrix before displaying the optional platform table. Performance decisions need representative measurements; compiler checks still leave business logic to tests and review.
+
+Final question: “Which small tool or service in your own stack would let you try this model?”
+
+---
+
+## Playground checkpoints
+
+Open [`SwiftLanguage Playground.playground`](SwiftLanguage%20Playground.playground) and follow its single forward sequence. Language examples run independently. Package and test pages display clearly labeled excerpts and the commands to execute them. Use direct feature names in headings and short declarative explanations. Introduce the need, reveal the code, predict the outcome, and run it. Familiar declarations appear under “Supporting Declarations.”
+
+| Story | Pages | Why the next feature appears |
+|---|---|---|
+| Values and modeling | 001–006 | A name becomes a struct, a collection, a function argument, and Unicode text |
+| Missing information and failure | 007–012 | Email may be absent, a lookup may miss, and construction may reject input |
+| Shared identity and lifetime | 013–014 | Callers share one mutable store; strong and weak references explain its lifetime |
+| Capabilities and reuse | 015–021 | A request and user share a capability; constrained collection extensions remove duplicates, closures reuse behavior, ownership refines value handling, and Codable supplies a wire format |
+| Concurrent requests | 022–027 | Suspension leads to actor isolation and Sendable, then child tasks and the need to recheck state after awaiting |
+| Expressive libraries | 028–030 | Closures and types support HTML and regex builders; property wrappers describe a command line |
+| Modules and packages | 031–034 | Request/response types, access control, SwiftPM targets/products, and dependencies |
+| Swift Testing | 035–038 | Assertions, failure diagnostics, parameterized cases, repetitions, and async tests |
+| Linux demo | 039 | Build, test, and run the same package in Ubuntu |
+
+All deeper material stays in this same playground. Use ARC, ownership, reentrancy, and regex at the depth the audience and available time justify. The 62-minute timing above is the shorter version; allow the remaining time in a 75-minute slot for those deeper examples. This is one presentation, with no separate workbook to switch to.
+
+Page 002 retains the numeric examples from the locally edited Types page, and page 005 retains its tuple examples. The Unicode, ARC, ownership, reentrancy, and regex material is consolidated from the original presentation beside its prerequisites. Duplicate introductory examples have been removed.
+
+The async pages keep their Xcode runner in per-page `Sources/Runner.swift`; show the `demo()` function and model code. Page 028 presents its HTML declaration before revealing the library implementation on the same page. Page 030 labels its Argument Parser fragment as a package preview and prints the help command to run after the handoff.
+
+Page 032 includes the exact `User` and greeting declarations from `Sources/TalkKit/User.swift`. Page 031 explains `CreateUserRequest` and the separate ID-bearing `UserRecord`. Pages 033–038 add the package structure and real test examples before the Ubuntu handoff on page 039.
+
+Run `python3 scripts/check-playgrounds.py` to check the single playground’s page order and type-check every page with Swift 6 and complete concurrency checking. It compiles per-page Sources separately to verify their public API boundary.
+
+Additional preparation:
+
+- [x] Consolidate the presentation into one playground with 39 consecutive pages.
+- [ ] Rehearse the 62-minute main route once, timing section 9 in particular.
+- [ ] Keep two compiler demonstrations: mutation of a `let` value and a missing `await` at the actor boundary. Revert intentional errors after each reveal.
+- [ ] Verify the Ubuntu editor, debugger, test explorer, and pre-resolved package dependencies.
+- [ ] Keep completed checkpoints and a terminal-only fallback ready.
+- [ ] Select optional detours before the talk instead of deciding to teach every feature live.
+- [ ] Refresh platform status, dependency/toolchain versions, and binary measurements before rendering slides.
+- [ ] Verify personal project README/package details before expanding those mentions into demonstrations.
+
+---
+
+## Appendix A. Optional syntax and expressive-library detours
+
+These are reference demonstrations. They are not a continuation of “first contact.”
+
+- Numeric families and explicit conversion: deepen page 002. Tuples follow functions on page 005, and Unicode follows on page 006. Ranges, sets, and pattern matching can be discussed as needed.
+- Tuples: introduce after ordinary function results. Use a small literal tuple before parsing strings into tuple results.
+- Associated enum values and exhaustive switches: extend the error exercise after basic throwing and catching works.
+- Failable initialization, optional chaining, `defer`, and typed throws: deepen section 4 only when time permits.
+- Inheritance, convenience initialization, `weak`, and `deinit`: deepen section 5 after identity is established.
+- `some`, `any`, associated types, generic containers, and subscripts: deepen section 6 after one constrained function works.
+- Borrowing, exclusive `inout` mutation, noncopyable values, and `Span`: connect to a measured ownership/performance need. Verify the exact feature and toolchain status before showing it.
 
 ### Regex: parsing with typed captures
 
@@ -220,20 +645,6 @@ if let match = "250 ms".wholeMatch(of: measurement) {
 - The successful match contains an `Int` and `TimeUnit`, not two unvalidated strings; the explicit declarations above make that compile-time result visible.
 - `wholeMatch(of:)` requires the entire input to conform, while `firstMatch(of:)` searches within larger text.
 
-### `Codable` is not JSON
-
-```swift
-let user = User(name: "Ada", email: "ada@example.com")
-
-let data = try JSONEncoder().encode(user)
-let copy = try JSONDecoder().decode(User.self, from: data)
-```
-
-- `Codable` is the combination of `Encodable` and `Decodable`; it describes how a type participates in keyed or unkeyed encoding.
-- JSON appears only because this example chooses `JSONEncoder` and `JSONDecoder`.
-- The same model can use a property-list encoder or a third-party format without becoming a new model type.
-- In the later server demo, the client and Hummingbird agree to represent these shared `Codable` values as JSON over HTTP.
-
 ### Result builders: ordinary syntax shaped into a DSL
 
 ```swift
@@ -266,191 +677,9 @@ Speaker note: this reveal follows the teaching style of Apple’s WWDC21 session
 
 ---
 
-## 3. Value semantics, copy-on-write, and ownership
+## Appendix B. Actor reentrancy detour
 
-### Arrays and dictionaries are value types
-
-```swift
-var original = ["modbus", "mqtt"]
-var copy = original
-copy.append("swift")
-
-// original: ["modbus", "mqtt"]
-// copy:     ["modbus", "mqtt", "swift"]
-```
-
-- Assignment communicates independent values.
-- Mutation does not unexpectedly mutate another variable that received a copy.
-- Arrays, dictionaries, strings, and many standard-library collections use copy-on-write (CoW).
-- CoW avoids copying the storage until a mutation requires a unique buffer.
-
-### Why this matters to programmers from reference-oriented languages
-
-- Many APIs can pass data without defensive copying in user code.
-- Immutable values are easier to reason about across layers and tasks.
-- The language can offer value semantics without making every assignment expensive.
-
-### The advanced end of the model
-
-- Borrowing and consuming parameters make ownership and lifetime more explicit.
-- `Span`-style views and non-owning access can reduce copies in performance-sensitive code.
-- These features are evolving; present them as the direction of the language and verify the exact Swift version used for the talk.
-
-Speaker note: this is a good place to explain that Swift is neither “everything is a pointer” nor “everything is copied immediately.” The source-level model is value-oriented; the implementation can optimize storage.
-
----
-
-## 4. Errors, optionals, enums, and safety
-
-### Safety is broader than “no crashes”
-
-- No implicit conversion between unrelated numeric types.
-- Optionals make “a value may be absent” explicit.
-- `enum` and pattern matching model finite states directly.
-- `Result` and `throws` make failure part of an API’s shape.
-- Definite initialization catches uninitialized stored properties.
-- Array and string APIs are bounds-checked.
-- Access control, immutable bindings, and exhaustive switches constrain accidental states.
-- Strict concurrency checking can turn data-race risks into compiler diagnostics.
-
-### Optional values: compare the mental model
-
-```swift
-let port: Int? = configuration["port"]
-
-if let port {
-    startServer(on: port)
-} else {
-    startServer(on: 8080)
-}
-```
-
-Contrast this with a nullable reference, a sentinel value, a thrown configuration error, or a Python dictionary lookup. The point is not that Swift has the only solution; it is that the absence is visible and composable.
-
-### Enums model the state machine
-
-```swift
-enum ConnectionState: Sendable {
-    case disconnected
-    case connecting
-    case connected(lastMessage: Date)
-    case failed(ErrorMessage)
-}
-```
-
-Demo idea: add a new state and show the compiler finding every switch that must be reconsidered.
-
-### What Swift does not promise
-
-- Unsafe code is still possible and necessary at some system boundaries.
-- Compile-time safety does not prove business logic correct.
-- Reference cycles, blocking I/O, excessive allocation, and bad protocols are still possible.
-- Use tests, profiling, static analysis, and code review alongside the type system.
-
----
-
-## 5. From a concrete model to packages and abstractions
-
-### Progressive disclosure
-
-1. Variables, functions, conditions, loops, and collections look familiar.
-2. Structs, enums, optionals, errors, and protocols model real application domains.
-3. Generics, associated types, result builders, macros, and extensions support reusable libraries.
-4. Actors, strict concurrency, ownership features, low-level interop, and custom executors address demanding systems.
-
-### A practical example of the layers
-
-Start with:
-
-```swift
-func total(_ values: [Int]) -> Int {
-    values.reduce(0, +)
-}
-```
-
-Then generalize only when the problem asks for it:
-
-```swift
-func total<Value: AdditiveArithmetic>(_ values: [Value]) -> Value {
-    values.reduce(.zero, +)
-}
-```
-
-Teaching point: Swift lets a beginner write the first version, while the same language provides a path to highly reusable and specialized code.
-
-### Code organization checkpoint
-
-Move the `User` model from the playground into a Swift package only after the audience understands the concrete code.
-
-- A module contains source files that build together.
-- A package distributes one or more modules and records their dependencies.
-- Use a library target for the model, an executable target for the client or server, and a test target for behavior.
-- Swift Package Manager provides the common command-line workflow on macOS and Linux.
-
-This is the first view of `Package.swift`. Return to the manifest later when discussing dependencies, resources, plugins, and release builds.
-
-### Classes after value types
-
-Introduce classes as the tool for identity and shared mutable state, after structs have established Swift’s value-oriented default.
-
-- Assignment of a class instance shares a reference rather than an independent value.
-- Automatic Reference Counting manages object lifetime without a tracing garbage collector.
-- `weak` references break ownership cycles and therefore become optional.
-- Inheritance exists, but protocols provide the more general abstraction mechanism used throughout Swift.
-
-Use a simple `UserStore` class as the bridge to the later server example. Do not add concurrency yet. First establish why shared state sometimes needs identity.
-
-### Protocols, extensions, and collection algorithms
-
-Add a small protocol to code the audience already understands, then provide the conformance in an extension. Use `map`, `filter`, or `reduce` on the user collection before generalizing an algorithm with a generic constraint.
-
-The sequence matters: concrete code first, reusable abstraction second. The audience sees the problem that the protocol or generic solves before meeting the syntax.
-
-### Environment transition: VS Code on Ubuntu
-
-Open the same example as a SwiftPM project in VS Code on Ubuntu. This is the moment when the talk changes from language exploration to project development.
-
-Show the audience:
-
-- the repository tree and `Package.swift`;
-- SourceKit-LSP completion, navigation, and diagnostics through the official Swift extension;
-- the test explorer and one breakpoint in the debugger;
-- the integrated terminal running the same `swift build`, `swift test`, and `swift run` commands that work in CI;
-- that the package contains ordinary files and does not depend on an Xcode project.
-
-Keep a terminal-only backup ready. The important point is the portable SwiftPM workflow, while the editor demonstrates that Linux development still has completion, diagnostics, testing, and debugging support.
-
----
-
-## 6. Concurrency without shared mutable state by default
-
-### The problem
-
-- Threads are easy to start and hard to reason about when state is shared.
-- Locks, queues, callbacks, and “which thread owns this?” rules create accidental complexity.
-- Data races are often intermittent and difficult to reproduce.
-
-### Swift’s model
-
-- `async`/`await` makes asynchronous control flow read like sequential code.
-- Tasks provide structured units of asynchronous work.
-- Actors isolate mutable state and serialize access to it.
-- `Sendable` communicates which values may safely cross concurrency boundaries.
-- Swift 6 language mode and strict concurrency checking move many race conditions into compile-time diagnostics.
-
-```swift
-actor Counter {
-    private var value = 0
-
-    func increment() {
-        value += 1
-    }
-
-    func currentValue() -> Int {
-        value
-    }
-}
-```
+Use only after section 7 establishes isolation and suspension. The image-cache example deliberately changes domain to examine one subtle guarantee; return to the user service afterwards.
 
 ### The difficult part: `await` means the world may have changed
 
@@ -520,13 +749,9 @@ Reference the Apple session [Protect mutable state with Swift actors](https://de
 - `await` marks a possible suspension point and forces the caller to acknowledge it.
 - Some low-level APIs still need careful synchronization and unsafe interop.
 
-### Personal example
-
-Use `scannerserver` to show actors in a real Linux-first service: scanner sessions, discovery, pairing, OCR jobs, and runtime coordination each have explicit ownership boundaries.
-
 ---
 
-## 7. Native performance and deployment
+## Appendix C. Performance and binary-size evidence
 
 ### Why Swift can be fast
 
@@ -643,7 +868,7 @@ Reference: [Swift optimization tips](https://github.com/swiftlang/swift/blob/mai
 
 ---
 
-## 8. One language across many targets
+## Appendix D. Platform reference
 
 ### The practical target map
 
@@ -681,142 +906,9 @@ Always show the current Swift.org platform matrix rather than presenting one fla
 
 ---
 
-## 9. Interoperability and the existing ecosystem
+## Appendix E. Projects and interoperability reference
 
-### Swift Package Manager: the project boundary
-
-Swift Package Manager (SwiftPM) is not only a dependency downloader. It is the standard project and build model for Swift libraries, executables, tests, plugins, resources, and many command-line/server applications.
-
-Show the audience the shape of a package manifest:
-
-```swift
-let package = Package(
-    name: "Example",
-    products: [
-        .library(name: "ExampleCore", targets: ["ExampleCore"]),
-        .executable(name: "example", targets: ["example"]),
-    ],
-    targets: [
-        .target(name: "ExampleCore"),
-        .executableTarget(name: "example", dependencies: ["ExampleCore"]),
-        .testTarget(name: "ExampleCoreTests", dependencies: ["ExampleCore"]),
-    ]
-)
-```
-
-### What the manifest describes
-
-- **Products:** what other packages or users consume: libraries and executables.
-- **Targets:** compilation units with clear dependencies; a package can contain several libraries, tools, and test targets.
-- **Dependencies:** versioned packages, often fetched from Git repositories.
-- **Platforms:** supported deployment targets and minimum versions.
-- **Resources:** JSON, images, templates, certificates, or other data bundled with a target.
-- **Plugins and build settings:** code generation, formatting, linting, documentation, and target-specific compiler settings.
-
-### The command-line workflow
-
-```sh
-swift package init --type executable
-swift package resolve
-swift build
-swift test
-swift run
-swift build -c release --product example
-```
-
-Important teaching points:
-
-- SwiftPM works from the command line and in CI; Xcode is useful but not required for package-based development.
-- The same commands work on macOS and Linux, subject to the package’s declared platform support and dependencies.
-- `Package.resolved` can record dependency revisions for reproducible application builds.
-- The package boundary is also the unit used by the static Linux release build shown earlier.
-
-### Typed command lines with Argument Parser
-
-The dedicated HTTP client uses Apple’s Argument Parser package instead of manually indexing `CommandLine.arguments`:
-
-```swift
-@main
-struct SwiftTalkClient: AsyncParsableCommand {
-    @Option(name: .shortAndLong)
-    var server = "http://127.0.0.1:8080"
-
-    @Option var email: String?
-    @Flag var json = false
-    @Argument var name: String?
-
-    mutating func run() async throws {
-        // List users, or POST a new user when a name was supplied.
-    }
-}
-```
-
-Run `swift-talk-client --help` before opening the implementation. The generated usage text makes the payoff visible first: declarations supply parsing, validation, help, and shell-friendly error reporting. The client also demonstrates portable Foundation networking by conditionally importing `FoundationNetworking` on Linux.
-
-### Hummingbird: result-builder routes and actor-owned state
-
-```swift
-let store = UserStore(seed: sampleUsers)
-
-let router = RouterBuilder(context: BasicRouterRequestContext.self) {
-    Get("/users") { _, _ in
-        await store.allUsers()
-    }
-
-    Post("/users") { request, context -> Response in
-        let input = try await request.decode(
-            as: CreateUserRequest.self,
-            context: context
-        )
-        let user = await store.create(input)
-        return try context.responseEncoder.encode(
-            user,
-            from: request,
-            context: context
-        )
-    }
-}
-```
-
-This combines several earlier ideas in one small real program:
-
-- `RouterBuilder` turns route declarations into Hummingbird’s typed router.
-- Shared `Codable & Sendable` request and response values cross the client/server and concurrency boundaries.
-- Concurrent handlers call a `UserStore` actor rather than mutating a shared dictionary directly.
-- `create` contains no suspension point, so assigning an ID and inserting the user form one actor-isolated operation.
-- Contrast that with the cache example: once an actor method itself reaches `await`, it must reconsider assumptions before committing state.
-
-### SwiftPM in my projects
-
-- `hetzner-dyndns-cgi`: library, CGI executable, and tests in one package.
-- `modbus2mqtt`: reusable Modbus/MQTT library plus executable and container release builds.
-- `sma2mqtt`: executable, library, resources, tests, and networking dependencies.
-- `scannerserver`: multiple executables, a reusable core target, resources, tests, and Linux-first deployment.
-
-This is the bridge from language features to engineering practice: the compiler checks the code, while SwiftPM describes how the code is assembled, tested, reused, and shipped.
-
-### C and C++
-
-- C interoperability is a core strength: headers can be imported into Swift modules.
-- Swift can call POSIX APIs, system libraries, vendor SDKs, and existing C libraries.
-- C++ interoperability is being expanded; check the exact toolchain and library boundary before promising seamless use of arbitrary C++.
-- Embedded Swift is designed to integrate with C/C++ SDKs and drivers.
-
-### Java and Kotlin
-
-- Java interoperability is an active area of Swift development, including tooling for calling Java from Swift.
-- Kotlin/Android integration has multiple layers: Swift can target Android, while Kotlin remains the native language for much of the Android ecosystem.
-- Treat this as an integration opportunity, not as a claim that Swift replaces the Java/Kotlin toolchain everywhere.
-
-### Swift package ecosystem and tooling
-
-- Xcode is important on Apple platforms, but SwiftPM projects can be built from the command line and on Linux/Windows.
-- SwiftNIO, Hummingbird, Vapor, ArgumentParser, logging, database, MQTT, and HTTP packages support server and systems work.
-- SourceKit-LSP provides editor integration outside Xcode.
-
----
-
-## 10. Real projects and demonstrations
+Retained project notes for selecting closing examples. Recheck the linked project sources before turning a note into a live demonstration.
 
 ### Apple: production beyond apps
 
@@ -850,33 +942,37 @@ This is the bridge from language features to engineering practice: the compiler 
 - Uses actors for long-lived runtime state and interoperates with native external tools.
 - Good example of a substantial service that is not an Apple GUI application.
 
-### Suggested live demo sequence
+### SwiftPM in my projects
 
-#### Act one: Swift Playground on macOS
+- `hetzner-dyndns-cgi`: library, CGI executable, and tests in one package.
+- `modbus2mqtt`: reusable Modbus/MQTT library plus executable and container release builds.
+- `sma2mqtt`: executable, library, resources, tests, and networking dependencies.
+- `scannerserver`: multiple executables, a reusable core target, resources, tests, and Linux-first deployment.
 
-1. Run an expression and show the result display.
-2. Introduce `var` and `let`, then trigger a mutation diagnostic.
-3. Build the `User` struct and demonstrate value semantics with a copied array.
-4. Add an error enum, `throws`, and `do`/`catch`.
-5. Use a dictionary lookup to introduce optionals and `if let`.
-6. Add a protocol and extension after the concrete code is understood.
+This is the bridge from language features to engineering practice: the compiler checks the code, while SwiftPM describes how the code is assembled, tested, reused, and shipped.
 
-#### Act two: VS Code on Ubuntu
+### C and C++
 
-1. Open the prepared SwiftPM version of the same model.
-2. Show the library, three executable products, tests, and pinned dependencies in `Package.swift`.
-3. Build, test, run, and stop once at a breakpoint.
-4. Run `swift-talk-client --help` to reveal the CLI generated from `@Option`, `@Flag`, and `@Argument`.
-5. Start `swift-talk-server`; use the dedicated client to list users, add one, and print the JSON response.
-6. Trace one request through the Hummingbird route DSL, shared `Codable` model, and `UserStore` actor.
-7. Contrast the actor’s synchronous `create` operation with the reentrant cache method that suspends at `await`.
-8. Build and inspect the `hetzner-dyndns-cgi` Linux binaries with `--static-swift-stdlib`, `file`, and `ldd`.
+- C interoperability is a core strength: headers can be imported into Swift modules.
+- Swift can call POSIX APIs, system libraries, vendor SDKs, and existing C libraries.
+- C++ interoperability is being expanded; check the exact toolchain and library boundary before promising seamless use of arbitrary C++.
+- Embedded Swift is designed to integrate with C/C++ SDKs and drivers.
 
-Keep prepared checkpoints for both acts. If live editing fails, switch to the next checkpoint and continue the explanation without changing examples.
+### Java and Kotlin
+
+- Java interoperability is an active area of Swift development, including tooling for calling Java from Swift.
+- Kotlin/Android integration has multiple layers: Swift can target Android, while Kotlin remains the native language for much of the Android ecosystem.
+- Treat this as an integration opportunity, not as a claim that Swift replaces the Java/Kotlin toolchain everywhere.
+
+### Swift package ecosystem and tooling
+
+- Xcode is important on Apple platforms, but SwiftPM projects can be built from the command line and on Linux/Windows.
+- SwiftNIO, Hummingbird, Vapor, ArgumentParser, logging, database, MQTT, and HTTP packages support server and systems work.
+- SourceKit-LSP provides editor integration outside Xcode.
 
 ---
 
-## 11. Open development and active evolution
+## Appendix F. Evolution and decision guide
 
 ### Swift is developed in public
 
@@ -900,7 +996,7 @@ Keep prepared checkpoints for both acts. If live editing fails, switch to the ne
 
 ---
 
-## 12. Trade-offs and decision guide
+### Trade-offs and decision guide
 
 ### Swift is a good fit when
 
@@ -928,22 +1024,6 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - structured concurrency;
 - excellent Apple integration;
 - increasingly credible server, cross-platform, WebAssembly, and embedded paths.
-
----
-
-## 13. Closing takeaways
-
-1. Swift is no longer only an Apple application language.
-2. Safety is distributed through the type system, value semantics, error handling, and concurrency model.
-3. Arrays and dictionaries behave as values while CoW keeps normal code efficient.
-4. Actors, `Sendable`, borrowing, and spans show how the language scales toward systems work.
-5. Swift can produce small native binaries and integrate with C/C++ and other ecosystems.
-6. Platform support is broad but not uniform; distinguish production, community, and experimental support.
-7. The best way to evaluate Swift is to build a small real project and measure its deployment and maintenance costs.
-
-### Final question
-
-> Which part of your current stack would benefit most from a language that keeps the convenience of application development while staying close to the machine?
 
 ---
 
@@ -994,22 +1074,3 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [`modbus2mqtt`](https://github.com/jollyjinx/modbus2mqtt)
 - [`scannerserver`](https://github.com/jollyjinx/scannerserver)
 - [`sma2mqtt`](https://github.com/jollyjinx/sma2mqtt)
-
-## Preparation checklist for the next iteration
-
-- [ ] Decide the exact talk duration and event context.
-- [ ] Decide whether the next artifact should be Marp Markdown, PowerPoint, or another format.
-- [ ] Choose one audience-facing live demo and one backup demo.
-- [ ] Decide whether to demonstrate the existing `container`-based dual-architecture script or a shorter single-architecture command.
-- [ ] Choose one `Package.swift` manifest to show and pre-resolve its dependencies before the talk.
-- [x] Prepare the Swift Playground pages or checkpoints for values, errors, optionals, and protocols.
-- [x] Add playground pages for tuples, regexes, Codable with JSON, and result-builder DSLs.
-- [x] Prepare the Argument Parser client and actor-backed Hummingbird server.
-- [x] Build the complete server/client package and run its five tests with the official Swift 6.4 Linux ARM64 toolchain.
-- [ ] Prepare the matching SwiftPM package on the Ubuntu demo machine and verify the official Swift extension, debugger, and test explorer.
-- [ ] Increase editor, result, terminal, and diagnostic text sizes for the projector.
-- [ ] Keep terminal-only commands and completed source checkpoints ready as live-demo fallbacks.
-- [ ] Capture current release/toolchain versions immediately before preparing slides.
-- [ ] Verify current Android, WebAssembly, embedded, Java, and C++ interoperability status.
-- [ ] Add diagrams for value semantics/CoW, actor isolation, and the platform map.
-- [ ] Add benchmark numbers only after measuring a representative workload.

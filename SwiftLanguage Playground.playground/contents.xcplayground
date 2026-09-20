@@ -1,2 +1,44 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<playground version='7.0' target-platform='macos' swift-version='6' display-mode='rendered' buildActiveScheme='true' executeOnSourceChanges='true'/>
+<playground version="7.0" target-platform="macos" swift-version="6" display-mode="rendered" buildActiveScheme="true" executeOnSourceChanges="false">
+    <pages>
+        <page name="001 Strings and Interpolation"/>
+        <page name="002 Constants Variables and Types"/>
+        <page name="003 Structs and Value Semantics"/>
+        <page name="004 Arrays and Copy-on-Write"/>
+        <page name="005 Functions and Tuples"/>
+        <page name="006 Unicode Strings"/>
+        <page name="007 Optionals"/>
+        <page name="008 Guard"/>
+        <page name="009 Dictionaries"/>
+        <page name="010 Enums and Error"/>
+        <page name="011 Throwing Functions"/>
+        <page name="012 Error Handling"/>
+        <page name="013 Classes and Reference Semantics"/>
+        <page name="014 ARC and Weak References"/>
+        <page name="015 Protocols"/>
+        <page name="016 Extensions and Protocol Conformance"/>
+        <page name="017 Generics"/>
+        <page name="018 Collection Extensions"/>
+        <page name="019 Closures and Map"/>
+        <page name="020 Borrowing and Inout"/>
+        <page name="021 Codable and JSON"/>
+        <page name="022 Async and Await"/>
+        <page name="023 Actors"/>
+        <page name="024 Sendable"/>
+        <page name="025 Structured Concurrency"/>
+        <page name="026 Actor Reentrancy"/>
+        <page name="027 Actor State After Await"/>
+        <page name="028 Result Builders"/>
+        <page name="029 Regular Expressions"/>
+        <page name="030 Property Wrappers and Argument Parser"/>
+        <page name="031 Request and Response Models"/>
+        <page name="032 Access Control and Modules"/>
+        <page name="033 Swift Package Manager"/>
+        <page name="034 Package Dependencies"/>
+        <page name="035 Swift Testing"/>
+        <page name="036 Test Failures and Iteration"/>
+        <page name="037 Parameterized Tests"/>
+        <page name="038 Async Tests and Require"/>
+        <page name="039 Linux Package Demo"/>
+    </pages>
+</playground>

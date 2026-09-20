@@ -9,9 +9,17 @@ description: Guidance for maintaining the Swift language presentation outline an
 
 Edit `swift-language-presentation.md`. It is the current source of truth for the talk structure, audience framing, examples, demonstrations, and references. Generated slide decks, PDFs, and images are release artifacts and should not replace the outline.
 
+Use exactly one presentation playground: `SwiftLanguage Playground.playground`. Its 39 numbered pages form one forward sequence. Use WWDC24’s Swift Tour as an anchor for progressive disclosure, not as a template to reproduce or a reason to create separate teaching artifacts. Keep Patrick’s examples and Linux demonstration. Introduce a feature when the example creates a need for it, and place deeper material beside its prerequisites. Keep intermediate teaching sketches clearly distinguished from the prepared package, especially input validation and ID-bearing records.
+
 The repository root is also the prepared SwiftPM live demo. Keep the `TalkKit` library, `swift-talk`, `swift-talk-server`, `swift-talk-client`, and `TalkKitTests` targets small enough to explain on stage. `swift-talk-server` uses Hummingbird and a result-builder router; `swift-talk-client` uses Argument Parser and Foundation networking. The shared Codable models and actor examples should remain aligned with the snippets in the presentation outline.
 
-`SwiftLanguage Playground.playground` is the Xcode presentation path. Keep each page independently runnable, concise enough to project, and limited to prompts rather than speaker prose. Preserve its Swift Language Guide-inspired progression and numbered page order, and end by moving the same model into the Ubuntu SwiftPM demo.
+Keep each playground page independently runnable, concise enough to project, and limited to prompts rather than speaker prose. End the presentation by moving the model into the Ubuntu SwiftPM demo. Maintain the explicit page list in `contents.xcplayground` and the previous/next links. New code goes first; repeated declarations go below “Supporting Declarations.” Per-page `Sources` holds prepared async execution scaffolding. The HTML result-builder page reveals its implementation below its call site. The Argument Parser page is explicitly a package preview, not a playground dependency or replacement parser.
+
+## Page naming and testing examples
+
+Use recognizable Swift terminology for page filenames and headings: Protocols, Generics, Actors, Sendable, and Swift Package Manager. Write short declarative explanations instead of rhetorical questions or vague titles such as “A Capability.” Pages 033–034 present SwiftPM, pages 035–038 present Swift Testing, and page 039 begins the Ubuntu demo. Testing and manifest examples are clearly labeled package excerpts; the playground does not pretend to run the Swift Testing runner. Keep the test excerpts synchronized with `Tests/TalkKitTests/TalkKitTests.swift`, including parameterized cases. Intentional expectation failures are presentation steps and must never remain enabled in the checked-in tests.
+
+Page 018 demonstrates `extension Collection where Element: Hashable` and the WWDC-style `uniqued()` implementation. Preserve the distinction between adding conformance and adding methods. Its `Set` conversion does not preserve input order; sorting in the demonstration only makes output predictable.
 
 ## Audience and tone
 
@@ -31,7 +39,11 @@ The repository root is also the prepared SwiftPM live demo. Keep the `TalkKit` l
 - Exercise `swift-talk-server` with `swift-talk-client` after changing routes, Codable models, arguments, or the `UserStore` actor.
 - Build the complete package with an official Linux Swift toolchain after changing server or client code.
 - Run `scripts/compare-linux-binaries.sh` on Linux when changing the binary-size demonstration.
-- Type-check every playground page after changing it. Keep intentional compiler errors commented out so the complete playground runs cleanly.
+- Run `python3 scripts/check-playgrounds.py` after changing playground pages. It checks that there is exactly one playground and type-checks all its pages in Swift 6 mode, including per-page Sources as separate modules. Keep intentional compiler errors commented out so the complete playground runs cleanly. Exercise changed examples to check their visible output; command-line async checks must await the demo entry point because the PlaygroundSupport runner requires Xcode’s host.
+
+## Local build verification
+
+On 2026-09-20, the default SwiftPM `swiftbuild` engine failed to sign generated SwiftNIO bundles under this Documents checkout because Finder metadata was attached to them. Removing the two bundles’ `com.apple.FinderInfo` attributes did not survive the next build. `xcrun swift build --build-system native`, `xcrun swift test --build-system native`, and `xcrun swift run --build-system native swift-talk` passed, including all six tests and the four cases of the parameterized greeting test. The parameterized test also passed with three repetitions, and the intentional failure/correction example was verified in a temporary package. This is a temporary local verification fallback: SwiftPM marks the native engine deprecated. Keep the ordinary Ubuntu commands in the presentation, and do not disable signing or change package sources to mask this local metadata issue.
 
 ## Future rendering
 
