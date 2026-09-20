@@ -2,5 +2,5 @@
 .swiftpm/
 .DS_Store
 xcuserdata/
-*.playground/build/
 !Package.resolved
+__pycache__/

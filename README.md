@@ -6,35 +6,55 @@ The current source is [`swift-language-presentation.md`](swift-language-presenta
 
 The talk grows one user-directory example from plain values through modeling, missing data, errors, shared identity, protocols, and concurrency, then runs the prepared client and server on Ubuntu. The outline has one timed main route and optional reference material for deeper topics and project examples.
 
-## Xcode playground
+## Executable presentation
 
-Open [`SwiftLanguage Playground.playground`](SwiftLanguage%20Playground.playground). It is the one presentation playground, with 40 numbered, independently runnable pages and one forward sequence ending at the Ubuntu demo.
+Open [`Package.swift`](Package.swift) in Xcode, or open this repository in VS Code on macOS or Ubuntu. The presentation is now **40 independent executable targets** in [`Presentation`](Presentation/README.md), with numbered product names and one forward sequence. Swift 6.4 or later is required.
 
-The WWDC Swift Tour supplies the teaching pattern: introduce a concrete need, reveal a small language feature, and show its effect. Our user directory, personal examples, and Linux demonstration supply the content. Numeric types, tuples, Unicode, ARC, ownership, actor reentrancy, and typed regexes sit beside the concepts they build on. There is no separate workbook or duplicate basics sequence.
-
-Pages 26–28 use the same simple offline `EmojiServer`. Successive requests return 🐧, 🐭, 🐻, and 🦁 after delays of 200, 100, 0, and 0 ms. Pages 26–27 launch four callers for the same URL: overlapping responses can overwrite the cache on page 26, while page 27 rechecks after `await` and returns the same cached emoji to every caller. Scheduling determines how many server requests start before the first response fills the cache.
-
-Page 28 then stores one shared task per URL before awaiting. Four callers produce one server request and receive the same emoji; later calls reuse the completed result, and failed requests can be retried.
-
-Page 18 demonstrates a constrained `Collection` extension with `uniqued()`, following protocols and generics. It removes duplicates through `Set`; it does not preserve input order.
-
-Pages use direct Swift feature names and short explanations. Familiar declarations appear under “Supporting Declarations.” Run pages manually while revealing the code. The HTML page shows its call site first and implementation below; async pages keep only their Xcode execution scaffolding in per-page `Sources` folders.
-
-Page 31 previews Argument Parser declarations as a labeled package fragment. Run the actual command after the Ubuntu handoff. The `makeUser` validation helper remains a teaching exercise, separate from the HTTP service.
-
-Pages 34–35 explain SwiftPM’s directory layout, targets, products, and package dependencies. Pages 36–39 show Swift Testing: a single `@Test`, an intentional failure and correction, parameterized cases with `@Test(arguments:)`, repeated runs, and an async test using `#require`. Their real implementations are in [`Tests/TalkKitTests/TalkKitTests.swift`](Tests/TalkKitTests/TalkKitTests.swift); execute them through `swift test` during the Ubuntu demo.
-
-Type-check all pages with the selected full Xcode installation:
+Open the page's `main.swift`, select its executable scheme in Xcode, and run. The same source runs from a terminal:
 
 ```bash
-python3 scripts/check-playgrounds.py
+swift run 001-strings-and-interpolation
+swift run 026-actor-reentrancy
+swift run 027-actor-state-after-await
+swift run 028-shared-tasks
+swift run 031-property-wrappers-and-argument-parser Grace --json
 ```
 
-The checker uses Swift 6 with complete concurrency checking and compiles page support code as a separate module, matching Xcode’s visibility boundary.
+A short launcher lists the pages or runs one by number:
+
+```bash
+python3 scripts/present.py
+python3 scripts/present.py 28
+python3 scripts/present.py 31 -- --help
+```
+
+The [page index](Presentation/README.md) links every source and command. VS Code launch configurations are provided for all 40 pages. The old playground has been removed; each executable runs in a fresh process, with output in the terminal or debugger console.
+
+The WWDC Swift Tour supplies the teaching pattern: introduce a concrete need, reveal a small language feature, and show its effect. The user directory, personal examples, and Linux demonstration supply the content. Keep the source visible and reveal supporting declarations only when needed.
+
+Pages 026–028 import the same [`EmojiServer`](Sources/EmojiSupport/EmojiServer.swift). Page 026 lets overlapping responses overwrite the cache; page 027 rechecks after `await`; page 028 stores one shared request task per URL. The simple server has no start barrier, so scheduling affects the number of requests on pages 026–027. Page 028 always shares one request among its four callers.
+
+Page 018 demonstrates the constrained `Collection.uniqued()` extension. Page 031 is a working Argument Parser command, including generated help. Page 033 imports the actual `TalkKit` module. Pages 034–035 execute SwiftPM package/dependency inspection. Pages 036–039 launch real filtered Swift Testing runs, including repeated parameterized tests; intentional failures are made by editing the test expectation and then restoring it. These package/test pages need the source checkout and Swift toolchain available.
+
+Build, test, and run every presentation executable:
+
+```bash
+python3 scripts/check-presentation.py
+```
+
+On this Mac, use the selected Xcode toolchain with the documented temporary native-build fallback:
+
+```bash
+export SWIFT_BUILD_SYSTEM=native
+python3 scripts/present.py 28
+python3 scripts/check-presentation.py
+```
+
+The Python scripts and package/test launchers use `xcrun swift` on macOS and `swift` on Linux. `SWIFT_BUILD_SYSTEM` is optional; leave it unset on Ubuntu. `SWIFT_BUILD_PATH` can select a separate build directory, useful when macOS and Ubuntu share a source folder. `SWIFT_PRESENTATION_ROOT` can point package/test launchers at a moved source checkout.
 
 ## Live demo package
 
-The repository is also a Swift Package Manager project containing the same `User` model used in the playground part of the talk. It has a reusable library, the original small executable, an actor-backed Hummingbird server, a dedicated Argument Parser client, and tests.
+The repository is also a Swift Package Manager project containing the same `User` model used in the numbered presentation examples. It has a reusable library, the original small executable, an actor-backed Hummingbird server, a dedicated Argument Parser client, and tests.
 
 ```bash
 swift build
@@ -64,7 +84,7 @@ swift run swift-talk-client --json
 
 Both server and client use the shared Codable models from `TalkKit`. Concurrent Hummingbird request handlers access mutable user state through the `UserStore` actor. See [`docs/server-client-demo.md`](docs/server-client-demo.md) for the presentation flow and cross-machine commands.
 
-The package and its original five-test baseline were built with the official Swift 6.4 Linux ARM64 toolchain, including both web-demo executables. The expanded Swift Testing examples are verified locally with the selected Xcode toolchain.
+The package includes the existing six-test Swift Testing suite. The presentation checker also runs each executable, its package/test launchers, and the Argument Parser example with arguments. All 40 executables and the tests were verified on macOS with Xcode’s Swift 6.4 toolchain and in the official Swift 6.4 Ubuntu 26.04 ARM64 container.
 
 On Linux, compare an ordinary release build with one that statically links the Swift standard library:
 

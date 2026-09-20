@@ -8,22 +8,22 @@ Presentation structure and speaker notes for programmers coming from other langu
 - **Goal:** let the audience read a small Swift program and understand why its language features appear.
 - **Length:** 62 minutes of prepared material plus 3–13 minutes for questions or selected detours.
 - **Through-line:** grow a `User` value into a model shared by a command-line client and a Linux HTTP service.
-- **Environments:** develop the language model in the macOS playground, then switch once to the prepared SwiftPM package in VS Code on Ubuntu.
+- **Environments:** present the numbered SwiftPM executables in Xcode or VS Code on macOS or Ubuntu; finish with the client/server demo in the same package.
 
 ## Teaching reference and diagnosis
 
 The reference is [A Swift Tour: Explore Swift’s features and design, WWDC24](https://developer.apple.com/videos/play/wwdc2024/10184/). Its chapter sequence runs from values (1:32), through errors and optionals (4:26), organization (9:47), classes (11:58), protocols (14:06), concurrency (18:33), and extensibility (23:13). The supplied YouTube timestamp, 1:26, sits just before the value-type introduction. This review used Apple’s transcript and code examples for that same session.
 
-My reading of its teaching technique: keep a recognizable application in view, expose a limitation, make a small change, and show the consequence. Use that technique as the anchor for our own presentation, retaining the user-directory example, personal projects, and Linux demo. The order below adapts it to the existing playground-to-Ubuntu transition.
+My reading of its teaching technique: keep a recognizable application in view, expose a limitation, make a small change, and show the consequence. Use that technique as the anchor for our own presentation, retaining the user-directory example, personal projects, and Linux demo. The order below adapts it to the language-example-to-client/server transition.
 
 The previous outline weakened that progression in four places:
 
 - The first `User` declaration already required structs, optional types, protocols, and concurrency terminology. Its greeting also required function syntax and `guard let`.
 - “First contact” continued straight into tuples, typed regex captures, JSON encoding, and a result-builder DSL.
-- The running order, numbered chapters, playground inventory, and later demo sequence described different routes through the material.
+- The running order, numbered chapters, executable inventory, and later demo sequence described different routes through the material.
 - The examples kept changing domains: users, a connection state machine, a numeric total, a counter, an image cache, and HTML.
 
-The presentation lives in one 40-page `SwiftLanguage Playground.playground`, with one consecutive route. The numbered sections below explain that route. Deeper examples are placed beside their prerequisites in the same playground; the Markdown appendices are preparation notes. The WWDC talk anchors the teaching method rather than prescribing our exact chapter list or examples.
+The presentation lives in one Swift package with 40 numbered executable targets under `Presentation/`, with one consecutive route. The numbered sections below explain that route. Deeper examples are placed beside their prerequisites in the same package; the Markdown appendices are preparation notes. The WWDC talk anchors the teaching method rather than prescribing our exact chapter list or examples.
 
 ## Running order and disclosure contract
 
@@ -67,7 +67,7 @@ Give Swift’s origin in one sentence: introduced by Apple in 2014, open-sourced
 
 ## 2. A value, a name, and immediate feedback
 
-Open the main macOS playground at page 001 at projector size. Reveal these lines separately:
+Open `Presentation/001-strings-and-interpolation/main.swift` at projector size and run `swift run 001-strings-and-interpolation`. Reveal these lines separately:
 
 ```swift
 let name = "Ada"
@@ -314,7 +314,7 @@ The generic constraint earns its place because two concrete types now use the sa
 
 ### Reveal 3: a constrained collection extension
 
-Playground page 018 adds the WWDC-style `uniqued()` method to `Collection` after the audience has met protocols and generic constraints. Start with repeated user names and the need to remove duplicates:
+Executable page 018 adds the WWDC-style `uniqued()` method to `Collection` after the audience has met protocols and generic constraints. Start with repeated user names and the need to remove duplicates:
 
 ```swift
 extension Collection where Element: Hashable {
@@ -347,7 +347,7 @@ Relate this to the earlier loop and function. Name the closure parameter before 
 
 ### Further control over values
 
-Playground page 020 shows borrowing and exclusive `inout` mutation after functions and collection operations are familiar. Use it when the audience wants to understand how value semantics supports more demanding code. It is a deeper view of the existing value model.
+Executable page 020 shows borrowing and exclusive `inout` mutation after functions and collection operations are familiar. Use it when the audience wants to understand how value semantics supports more demanding code. It is a deeper view of the existing value model.
 
 ### Reveal 5: a standard capability with a practical payoff
 
@@ -380,7 +380,7 @@ The package writes `Codable` directly on its model declarations. Show that these
 
 ### Reveal 1: a task can suspend
 
-Explain tasks as units of asynchronous work. Introduce `async` on a function and `await` at a call site as the possibility of suspension. An `await` does not itself promise a new thread or parallel execution. Use a prepared async caller, keeping playground execution scaffolding folded away.
+Explain tasks as units of asynchronous work. Introduce `async` on a function and `await` at a call site as the possibility of suspension. An `await` does not itself promise a new thread or parallel execution. Use the prepared `demo()` function and its top-level `await` call in `main.swift`. The process remains alive until the awaited work completes.
 
 ### Reveal 2: the same store becomes an actor
 
@@ -422,7 +422,7 @@ An actor prevents unsynchronized access to its isolated state. If an actor metho
 
 ### Reveal 1: a result-builder call site
 
-Use playground page 029 for the small user-directory HTML declaration and generated output. Reveal its implementation further down the same page. Page 030 then applies result builders to typed regex captures. Explain that the library transforms the closure’s statements into a composed value. This is the one deliberate small example outside the user directory, chosen because the nested output is immediately visible.
+Use executable page 029 for the small user-directory HTML declaration and generated output. Reveal its implementation further down the same page. Page 030 then applies result builders to typed regex captures. Explain that the library transforms the closure’s statements into a composed value. This is the one deliberate small example outside the user directory, chosen because the nested output is immediately visible.
 
 Keep the implementation of `@resultBuilder`, the builder methods, and typed regex captures for optional discussion. In section 9, Hummingbird’s `RouterBuilder` provides the direct application to our service.
 
@@ -435,9 +435,9 @@ Preview just these two stored properties from the prepared client:
 @Argument var name: String?
 ```
 
-These declarations use Argument Parser. The annotations let the library supply parsing behavior for the familiar property types. After switching to Ubuntu, show the generated help before opening the complete command type. The wrapper implementation and macros are optional library-author material.
+These declarations use Argument Parser. The annotations let the library supply parsing behavior for the familiar property types. Page 031 runs a small greeting command: show `--help`, pass a name, then add `--json`. The prepared HTTP client applies the same wrappers to network requests. The wrapper implementation and macros are optional library-author material.
 
-**Transition:** “We have met the language constructs in the finished program. Let’s move to ordinary source files and run it on Linux.”
+**Transition:** “We have met the language constructs in the finished program. Let’s connect these examples to the complete client and server and run the same package on Linux.”
 
 ---
 
@@ -470,7 +470,7 @@ swift run swift-talk
 
 ### Reveal 3: Swift Testing and test iteration
 
-Pages 036–039 show real examples from `Tests/TalkKitTests/TalkKitTests.swift`. Display the code in the playground and execute it with SwiftPM in the package directory. The playground itself is not a test runner.
+Pages 036–039 show real examples from `Tests/TalkKitTests/TalkKitTests.swift`. Show the labeled test excerpt, then run the executable: it invokes the actual filtered `swift test` command. The implementation stays in the test target, and a failing test produces a failing process exit status.
 
 1. Start with `greetingIncludesEmailWhenPresent`. Explain `@Test`, then `#expect`, and run the selected test.
 2. Temporarily change the expected greeting to `"Hello, Ada."`. Rerun the test and inspect the actual/expected values in the failure. Restore `"Hello, Ada <ada@example.com>."` and rerun it successfully.
@@ -559,9 +559,9 @@ Final question: “Which small tool or service in your own stack would let you t
 
 ---
 
-## Playground checkpoints
+## Executable checkpoints
 
-Open [`SwiftLanguage Playground.playground`](SwiftLanguage%20Playground.playground) and follow its single forward sequence. Language examples run independently. Package and test pages display clearly labeled excerpts and the commands to execute them. Use direct feature names in headings and short declarative explanations. Introduce the need, reveal the code, predict the outcome, and run it. Familiar declarations appear under “Supporting Declarations.”
+Open [`Package.swift`](Package.swift) in Xcode or the repository in VS Code. Follow the [numbered source index](Presentation/README.md). Each page has its own executable product and debugger configuration. Show its `main.swift` and run `swift run <number>-<feature>` or `python3 scripts/present.py <number>`. Introduce the need, reveal the code, predict the outcome, and run it. Familiar declarations appear under “Supporting Declarations.” Package inspection and test pages execute real SwiftPM commands.
 
 | Story | Pages | Why the next feature appears |
 |---|---|---|
@@ -575,19 +575,19 @@ Open [`SwiftLanguage Playground.playground`](SwiftLanguage%20Playground.playgrou
 | Swift Testing | 036–039 | Assertions, failure diagnostics, parameterized cases, repetitions, and async tests |
 | Linux demo | 040 | Build, test, and run the same package in Ubuntu |
 
-All deeper material stays in this same playground. Use ARC, ownership, reentrancy, and regex at the depth the audience and available time justify. The 62-minute timing above is the shorter version; allow the remaining time in a 75-minute slot for those deeper examples. This is one presentation, with no separate workbook to switch to.
+All deeper material stays in this same package. Use ARC, ownership, reentrancy, and regex at the depth the audience and available time justify. The 62-minute timing above is the shorter version; allow the remaining time in a 75-minute slot for those deeper examples. This is one presentation, with no separate workbook to switch to.
 
 Page 002 retains the numeric examples from the locally edited Types page, and page 005 retains its tuple examples. The Unicode, ARC, ownership, reentrancy, and regex material is consolidated from the original presentation beside its prerequisites. Duplicate introductory examples have been removed.
 
-The async pages keep their Xcode runner in per-page `Sources/Runner.swift`; show the `demo()` function and model code. Page 029 presents its HTML declaration before revealing the library implementation on the same page. Page 031 labels its Argument Parser fragment as a package preview and prints the help command to run after the handoff.
+The async pages use top-level `await` without an Xcode-specific runner. Pages 026–028 import one `EmojiSupport` module. Page 029 presents its HTML declaration before revealing the implementation. Page 031 runs a real Argument Parser command with generated help and JSON output.
 
-Page 033 includes the exact `User` and greeting declarations from `Sources/TalkKit/User.swift`. Page 032 explains `CreateUserRequest` and the separate ID-bearing `UserRecord`. Pages 034–039 add the package structure and real test examples before the Ubuntu handoff on page 040.
+Page 033 imports `TalkKit` and shows its public declarations as a library excerpt. Page 032 explains `CreateUserRequest` and the separate ID-bearing `UserRecord`. Pages 034–039 run package inspection and real tests before the client/server handoff on page 040.
 
-Run `python3 scripts/check-playgrounds.py` to check the single playground’s page order and type-check every page with Swift 6 and complete concurrency checking. It compiles per-page Sources separately to verify their public API boundary.
+Run `python3 scripts/check-presentation.py` to build the package, run its tests, and execute all 40 pages on macOS or Ubuntu. Use `SWIFT_BUILD_SYSTEM=native` for the documented local Xcode beta fallback. The default Ubuntu commands need no build-system override.
 
 Additional preparation:
 
-- [x] Consolidate the presentation into one playground with 40 consecutive pages.
+- [x] Migrate the presentation to one Swift package with 40 consecutive executables.
 - [ ] Rehearse the 62-minute main route once, timing section 9 in particular.
 - [ ] Keep two compiler demonstrations: mutation of a `let` value and a missing `await` at the actor boundary. Revert intentional errors after each reveal.
 - [ ] Verify the Ubuntu editor, debugger, test explorer, and pre-resolved package dependencies.
@@ -679,7 +679,7 @@ Speaker note: this reveal follows the teaching style of Apple’s WWDC21 session
 
 ## Appendix B. Actor reentrancy with an emoji request
 
-Pages 026–027 use the WWDC image-downloader structure with a smaller payload: an animal emoji. `EmojiCache` caches one emoji per URL. Its awaited `EmojiServer.emoji(for:)` call stands in for an HTTP response and runs offline. Each request to the animal endpoint returns another animal; the cache should keep the first stored response for that URL.
+Pages 026–027 use the WWDC image-downloader structure with a smaller payload: an animal emoji. `EmojiCache` caches one emoji per URL. Its awaited `EmojiServer.emoji(for:)` call stands in for an HTTP response and runs offline. All three pages import the shared `EmojiSupport` module. Each request to the animal endpoint returns another animal; the cache should keep the first stored response for that URL.
 
 ### The suspension point
 
@@ -710,16 +710,16 @@ All three pages use the same simple `EmojiServer`. It selects an animal at the s
 
 | Request arrival | Emoji | Response delay |
 |---|---|---:|
-| 1 | 🐧 | 200 ms |
-| 2 | 🐭 | 100 ms |
-| 3 | 🐻 | 0 ms |
-| 4 | 🦁 | 0 ms |
+| 1 | 🐭 | 300 ms |
+| 2 | 🐻 | 100 ms |
+| 3 | 🦁 | 0 ms |
+| 4 | 🐧 | 0 ms |
 
 There is no start barrier. The table describes successive server requests, not a promise that all four callers will start a request. A zero-delay response may fill the cache before the fourth caller enters, so request counts and returned animals can vary with scheduling.
 
 Start four `async let` calls and await all four results. Request numbers in the output reflect arrival at `EmojiServer`, which need not match the lexical order of the `async let` declarations. The two zero-delay responses can finish in either order.
 
-On page 026, inspect the `cache <-` writes and returned emojis. Overlapping requests write their own responses even when another response has already filled the cache. With the intended delay ordering, the penguin response arrives last and overwrites the animal already stored. Actor isolation prevents a data race but does not preserve the assumption that the cache is still empty.
+On page 026, inspect the returned emojis; enable the prepared print statements to follow requests and cache writes. Overlapping requests write their own responses even when another response has already filled the cache. With the intended delay ordering, the mouse response arrives last and overwrites the animal already stored. Actor isolation prevents a data race but does not preserve the assumption that the cache is still empty.
 
 ### The correction: recheck after awaiting
 
@@ -736,7 +736,7 @@ cache[url] = emoji
 return emoji
 ```
 
-Now only the first response to populate the cache writes it. The other callers return that stored emoji, so the output reports **one distinct emoji** and one cache write. The winning animal depends on scheduling; the lesson is that all callers receive the same cached animal. Overlapping callers can still start redundant requests; coalescing in-flight requests is a separate design.
+Now only the first response to populate the cache writes it. The other callers return that stored emoji, so the returned array contains **one distinct emoji**, with only one cache write. The winning animal depends on scheduling; the lesson is that all callers receive the same cached animal. Overlapping callers can still start redundant requests; coalescing in-flight requests is a separate design.
 
 The package’s `UserCache` regression test still checks the same invariant: a value inserted while the loader was suspended must survive when that loader resumes. Keep the package’s user model and the emoji illustration distinct.
 
@@ -771,7 +771,7 @@ actor EmojiCache {
 
 ```
 
-Run the same four calls: the server logs **one request**, and all four results are 🐧. A subsequent call also returns 🐧 without another request. Completed successful tasks remain in the dictionary as cached results. Only the creating call removes a failed task; all existing waiters observe its error, and a later call can retry. Keeping cleanup in the creator avoids an old waiter accidentally removing a newer retry.
+Run the same four calls: the server receives **one request**, and all four results are 🐭. Enable the prepared server’s print statements to show request counts. Later calls reuse the same result without another request. Completed successful tasks remain in the dictionary as cached results. Only the creating call removes a failed task; all existing waiters observe its error, and a later call can retry. Keeping cleanup in the creator avoids an old waiter accidentally removing a newer retry.
 
 The server is identical on all three pages. Only the cache changes: storing the shared task reduces overlapping calls to one server request per URL. Different URLs have separate tasks.
 

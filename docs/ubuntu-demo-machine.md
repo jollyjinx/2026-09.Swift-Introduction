@@ -44,6 +44,10 @@ share /mnt/utm 9p trans=virtio,version=9p2000.L,rw,_netdev,nofail,auto 0 0
    ```bash
    cd ~/SwiftTalk
    swift --version
+   export SWIFT_BUILD_PATH="$HOME/.cache/swift-talk-build"
+   python3 scripts/present.py 1
+   python3 scripts/present.py 28
+   python3 scripts/check-presentation.py
    swift test
    swift run swift-talk
    swift build --product swift-talk-server
@@ -62,6 +66,8 @@ share /mnt/utm 9p trans=virtio,version=9p2000.L,rw,_netdev,nofail,auto 0 0
    ```bash
    ./scripts/compare-linux-binaries.sh
    ```
+
+All numbered pages run directly in this same package. Open `Presentation/README.md` for source links and executable names; VS Code provides a launch configuration for each. Keep the Linux build path separate from macOS when using the shared directory. The source directory can be shared; compiler outputs should not be.
 
 ## Mount checks
 

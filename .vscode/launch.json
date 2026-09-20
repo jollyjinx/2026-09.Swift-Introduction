@@ -5,6 +5,406 @@
             "request": "launch",
             "args": [],
             "cwd": "${workspaceFolder}",
+            "name": "001 — Strings and Interpolation",
+            "target": "001-strings-and-interpolation",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 001-strings-and-interpolation"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "002 — Constants Variables and Types",
+            "target": "002-constants-variables-and-types",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 002-constants-variables-and-types"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "003 — Structs and Value Semantics",
+            "target": "003-structs-and-value-semantics",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 003-structs-and-value-semantics"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "004 — Arrays and Copy-on-Write",
+            "target": "004-arrays-and-copy-on-write",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 004-arrays-and-copy-on-write"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "005 — Functions and Tuples",
+            "target": "005-functions-and-tuples",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 005-functions-and-tuples"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "006 — Unicode Strings",
+            "target": "006-unicode-strings",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 006-unicode-strings"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "007 — Optionals",
+            "target": "007-optionals",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 007-optionals"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "008 — Guard",
+            "target": "008-guard",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 008-guard"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "009 — Dictionaries",
+            "target": "009-dictionaries",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 009-dictionaries"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "010 — Enums and Error",
+            "target": "010-enums-and-error",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 010-enums-and-error"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "011 — Throwing Functions",
+            "target": "011-throwing-functions",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 011-throwing-functions"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "012 — Error Handling",
+            "target": "012-error-handling",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 012-error-handling"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "013 — Classes and Reference Semantics",
+            "target": "013-classes-and-reference-semantics",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 013-classes-and-reference-semantics"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "014 — ARC and Weak References",
+            "target": "014-arc-and-weak-references",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 014-arc-and-weak-references"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "015 — Protocols",
+            "target": "015-protocols",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 015-protocols"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "016 — Extensions and Protocol Conformance",
+            "target": "016-extensions-and-protocol-conformance",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 016-extensions-and-protocol-conformance"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "017 — Generics",
+            "target": "017-generics",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 017-generics"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "018 — Collection Extensions",
+            "target": "018-collection-extensions",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 018-collection-extensions"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "019 — Closures and Map",
+            "target": "019-closures-and-map",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 019-closures-and-map"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "020 — Borrowing and Inout",
+            "target": "020-borrowing-and-inout",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 020-borrowing-and-inout"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "021 — Codable and JSON",
+            "target": "021-codable-and-json",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 021-codable-and-json"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "022 — Async and Await",
+            "target": "022-async-and-await",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 022-async-and-await"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "023 — Actors",
+            "target": "023-actors",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 023-actors"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "024 — Sendable",
+            "target": "024-sendable",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 024-sendable"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "025 — Structured Concurrency",
+            "target": "025-structured-concurrency",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 025-structured-concurrency"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "026 — Actor Reentrancy",
+            "target": "026-actor-reentrancy",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 026-actor-reentrancy"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "027 — Actor State After Await",
+            "target": "027-actor-state-after-await",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 027-actor-state-after-await"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "028 — Shared Tasks",
+            "target": "028-shared-tasks",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 028-shared-tasks"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "029 — Result Builders",
+            "target": "029-result-builders",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 029-result-builders"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "030 — Regular Expressions",
+            "target": "030-regular-expressions",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 030-regular-expressions"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "031 — Property Wrappers and Argument Parser",
+            "target": "031-property-wrappers-and-argument-parser",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 031-property-wrappers-and-argument-parser"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "032 — Request and Response Models",
+            "target": "032-request-and-response-models",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 032-request-and-response-models"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "033 — Access Control and Modules",
+            "target": "033-access-control-and-modules",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 033-access-control-and-modules"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "034 — Swift Package Manager",
+            "target": "034-swift-package-manager",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 034-swift-package-manager"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "035 — Package Dependencies",
+            "target": "035-package-dependencies",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 035-package-dependencies"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "036 — Swift Testing",
+            "target": "036-swift-testing",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 036-swift-testing"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "037 — Test Failures and Iteration",
+            "target": "037-test-failures-and-iteration",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 037-test-failures-and-iteration"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "038 — Parameterized Tests",
+            "target": "038-parameterized-tests",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 038-parameterized-tests"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "039 — Async Tests and Require",
+            "target": "039-async-tests-and-require",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 039-async-tests-and-require"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "040 — Linux Package Demo",
+            "target": "040-linux-package-demo",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug 040-linux-package-demo"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
             "name": "Debug swift-talk",
             "target": "swift-talk",
             "configuration": "debug",
