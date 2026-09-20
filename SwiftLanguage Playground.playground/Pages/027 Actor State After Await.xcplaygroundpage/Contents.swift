@@ -25,7 +25,7 @@ actor EmojiCache {
         }
 
         cache[url] = emoji
-        print("cache <-", emoji)
+        // print("cache <-", emoji)
         return emoji
     }
 }

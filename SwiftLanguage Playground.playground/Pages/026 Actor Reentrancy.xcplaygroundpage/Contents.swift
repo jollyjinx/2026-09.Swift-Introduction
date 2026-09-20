@@ -21,7 +21,7 @@ actor EmojiCache {
         let emoji = try await server.emoji(for: url)
 
         cache[url] = emoji
-        print("cache <-", emoji)
+        // print("cache <-", emoji)
         return emoji
     }
 }

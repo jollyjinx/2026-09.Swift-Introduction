@@ -43,7 +43,6 @@ func demo() async throws {
 
     let emojis = try await [first, second, third, fourth]
     print("Returned emojis:", emojis)
-    print("Cached emoji:", try await cache.emoji(for: url))
 }
 
 runDemo(demo)

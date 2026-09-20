@@ -10,12 +10,12 @@ public actor EmojiServer {
         requestCount += 1
         let request = requestCount
         let animals = ["🐧", "🐭", "🐻", "🦁"]
-        let emoji = animals[(request - 1) % animals.count]
-        let delay = max(0, 200 - (request - 1) * 100)
-        print("request \(request): \(emoji) for \(url.lastPathComponent), delay \(delay) ms")
+        let emoji = animals[request % animals.count]
+        let delay = max(0, 500 - (request * 200) )
+        // print("request \(request): \(emoji) for \(url.lastPathComponent), delay \(delay) ms")
 
         try await Task.sleep(for: .milliseconds(delay))
-        print("response \(request): \(emoji)")
+        // print("response \(request): \(emoji)")
         return emoji
     }
 }
