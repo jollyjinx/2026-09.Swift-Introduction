@@ -6,6 +6,10 @@ The current source is [`swift-language-presentation.md`](swift-language-presenta
 
 The talk connects Swift’s safety, value semantics, concurrency model, native performance, interoperability, and platform reach with practical examples from Apple and Patrick’s own server, embedded-adjacent, networking, and automation projects.
 
+## Xcode playground
+
+Open [`SwiftLanguage Playground.playground`](SwiftLanguage%20Playground.playground) for the first half of the talk. Its numbered pages move from immediate feedback and familiar syntax through value semantics, safety, protocols, ownership, actors, and actor reentrancy. The final page cues the switch to the Ubuntu SwiftPM project.
+
 ## Live demo package
 
 The repository is also a Swift Package Manager project containing the same `User` model used in the playground part of the talk. It has a reusable library target, a small executable, and tests, including a deterministic actor-reentrancy example.

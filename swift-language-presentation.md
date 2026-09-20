@@ -46,6 +46,20 @@ Use the playground’s completion, diagnostics, result display, and console as p
 
 Prepare each stage as a separate playground page or checkpoint. Live typing should demonstrate the tool without making the talk depend on flawless typing.
 
+The prepared `SwiftLanguage Playground.playground` uses this page order:
+
+1. First contact and immediate feedback
+2. Values, immutability, inference, and explicit conversion
+3. Structs, functions, dictionary lookup, and optionals
+4. Value semantics, copy-on-write, and class identity
+5. Enums, associated values, and exhaustive switching
+6. Typed errors and visible failure paths
+7. Protocols, extensions, collection algorithms, and generics
+8. Borrowing, exclusive `inout` mutation, and the path toward `Span`
+9. Tasks, `Sendable`, and actor isolation
+10. Actor reentrancy: the world may change across `await`
+11. The same `User` model encoded with `Codable`, followed by the switch to Ubuntu and SwiftPM
+
 ### Part two: VS Code on Ubuntu
 
 Move from experimentation to a normal project without changing the language or rewriting the model:
@@ -816,7 +830,7 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [ ] Choose one audience-facing live demo and one backup demo.
 - [ ] Decide whether to demonstrate the existing `container`-based dual-architecture script or a shorter single-architecture command.
 - [ ] Choose one `Package.swift` manifest to show and pre-resolve its dependencies before the talk.
-- [ ] Prepare the Swift Playground pages or checkpoints for values, errors, optionals, and protocols.
+- [x] Prepare the Swift Playground pages or checkpoints for values, errors, optionals, and protocols.
 - [ ] Prepare the matching SwiftPM package on the Ubuntu demo machine and verify the official Swift extension, debugger, and test explorer.
 - [ ] Increase editor, result, terminal, and diagnostic text sizes for the projector.
 - [ ] Keep terminal-only commands and completed source checkpoints ready as live-demo fallbacks.

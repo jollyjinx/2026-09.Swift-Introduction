@@ -11,6 +11,8 @@ Edit `swift-language-presentation.md`. It is the current source of truth for the
 
 The repository root is also the prepared SwiftPM live demo. Keep the `TalkKit` library, `swift-talk` executable, and `TalkKitTests` target small enough to explain on stage. The model and actor examples should remain aligned with the snippets in the presentation outline.
 
+`SwiftLanguage Playground.playground` is the Xcode presentation path. Keep each page independently runnable, concise enough to project, and limited to prompts rather than speaker prose. Preserve the numbered page order and end by moving the same model into the Ubuntu SwiftPM demo.
+
 ## Audience and tone
 
 - Aim the talk at programmers who already know another language.
@@ -27,6 +29,7 @@ The repository root is also the prepared SwiftPM live demo. Keep the `TalkKit` l
 - Preserve the personal project examples and verify their current README/package details before turning the outline into demos.
 - Run `swift build`, `swift test`, and `swift run swift-talk` after changing the live demo.
 - Run `scripts/compare-linux-binaries.sh` on Linux when changing the binary-size demonstration.
+- Type-check every playground page after changing it. Keep intentional compiler errors commented out so the complete playground runs cleanly.
 
 ## Future rendering
 
