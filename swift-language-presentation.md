@@ -237,26 +237,32 @@ let copy = try JSONDecoder().decode(User.self, from: data)
 ### Result builders: ordinary syntax shaped into a DSL
 
 ```swift
-@resultBuilder
-enum ListBuilder {
-    static func buildBlock(_ lines: String...) -> [String] { lines }
-}
+let webpage = HTML {
+    Head {
+        Title("Swift for the whole stack")
+    }
 
-func list(@ListBuilder _ content: () -> [String]) -> [String] {
-    content()
-}
+    Body {
+        Heading1("Swift for the whole stack")
+        Paragraph("One language, several environments.")
 
-let topics = list {
-    "Values"
-    "Concurrency"
-    "Deployment"
+        UnorderedList {
+            ListItem("macOS")
+            ListItem("Linux")
+        }
+    }
 }
 ```
 
 - A result builder transforms the statements in a closure into a value.
 - It enables Swift-native DSLs while preserving completion, types, and compiler diagnostics.
 - SwiftUI view declarations and Hummingbird route declarations are practical examples.
-- Show the tiny builder in the playground, then reveal the real `RouterBuilder` in Ubuntu.
+- Begin with only the webpage declaration visible and run it to print the generated HTML.
+- Ask what the syntax resembles, then scroll down to reveal `HTMLNode`, `Element`, and `@resultBuilder enum HTMLBuilder`.
+- The builder’s `buildExpression`, `buildBlock`, and `buildOptional` methods explain expressions, multiple children, and `if` respectively.
+- Later, reveal Hummingbird’s real `RouterBuilder` in Ubuntu and connect it back to the same language mechanism.
+
+Speaker note: this reveal follows the teaching style of Apple’s WWDC21 session [Write a DSL in Swift using result builders](https://developer.apple.com/videos/play/wwdc2021/10253/): show the declarative call site first, then uncover the result-builder transformation that supports it.
 
 ---
 
@@ -954,6 +960,7 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [Swift Argument Parser](https://github.com/apple/swift-argument-parser)
 - [Hummingbird](https://github.com/hummingbird-project/hummingbird)
 - [A Swift Tour: Explore Swift’s features and design — WWDC24](https://developer.apple.com/videos/play/wwdc2024/10184/)
+- [Write a DSL in Swift using result builders — WWDC21](https://developer.apple.com/videos/play/wwdc2021/10253/)
 - [Swift Playground](https://developer.apple.com/swift-playground/)
 - [Configuring VS Code for Swift development](https://www.swift.org/documentation/articles/getting-started-with-vscode-swift.html)
 - [Official Swift extension for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=swiftlang.swift-vscode)
