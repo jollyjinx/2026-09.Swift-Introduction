@@ -1,7 +1,7 @@
 //: [Previous](@previous)
 
 /*:
-# 2 — Bindings, basic types, and tuples
+# 2 — Ttypes and tuples
 
 - `let` creates an immutable binding; `var` permits mutation.
 - Types are inferred, not absent.
