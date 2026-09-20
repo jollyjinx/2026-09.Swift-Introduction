@@ -46,9 +46,18 @@ share /mnt/utm 9p trans=virtio,version=9p2000.L,rw,_netdev,nofail,auto 0 0
    swift --version
    swift test
    swift run swift-talk
+   swift build --product swift-talk-server
+   swift build --product swift-talk-client
    ```
 
-4. Run the binary-size demonstration once before presenting:
+4. Test the web demo in two terminals:
+
+   ```bash
+   swift run swift-talk-server
+   swift run swift-talk-client --json
+   ```
+
+5. Run the binary-size demonstration once before presenting:
 
    ```bash
    ./scripts/compare-linux-binaries.sh

@@ -9,7 +9,7 @@ description: Guidance for maintaining the Swift language presentation outline an
 
 Edit `swift-language-presentation.md`. It is the current source of truth for the talk structure, audience framing, examples, demonstrations, and references. Generated slide decks, PDFs, and images are release artifacts and should not replace the outline.
 
-The repository root is also the prepared SwiftPM live demo. Keep the `TalkKit` library, `swift-talk` executable, and `TalkKitTests` target small enough to explain on stage. The model and actor examples should remain aligned with the snippets in the presentation outline.
+The repository root is also the prepared SwiftPM live demo. Keep the `TalkKit` library, `swift-talk`, `swift-talk-server`, `swift-talk-client`, and `TalkKitTests` targets small enough to explain on stage. `swift-talk-server` uses Hummingbird and a result-builder router; `swift-talk-client` uses Argument Parser and Foundation networking. The shared Codable models and actor examples should remain aligned with the snippets in the presentation outline.
 
 `SwiftLanguage Playground.playground` is the Xcode presentation path. Keep each page independently runnable, concise enough to project, and limited to prompts rather than speaker prose. Preserve its Swift Language Guide-inspired progression and numbered page order, and end by moving the same model into the Ubuntu SwiftPM demo.
 
@@ -28,6 +28,8 @@ The repository root is also the prepared SwiftPM live demo. Keep the `TalkKit` l
 - The Apple Java-to-Swift example is the Password Monitoring backend. Do not describe it as an APNs migration.
 - Preserve the personal project examples and verify their current README/package details before turning the outline into demos.
 - Run `swift build`, `swift test`, and `swift run swift-talk` after changing the live demo.
+- Exercise `swift-talk-server` with `swift-talk-client` after changing routes, Codable models, arguments, or the `UserStore` actor.
+- Build the complete package with an official Linux Swift toolchain after changing server or client code.
 - Run `scripts/compare-linux-binaries.sh` on Linux when changing the binary-size demonstration.
 - Type-check every playground page after changing it. Keep intentional compiler errors commented out so the complete playground runs cleanly.
 

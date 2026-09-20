@@ -66,7 +66,11 @@ The prepared `SwiftLanguage Playground.playground` uses this page order:
 24. Actor isolation and `Sendable`
 25. Actor reentrancy: observe the stale cache overwrite across `await`
 26. Re-check actor state after suspension before committing a result
-27. The same `User` model encoded with `Codable`, followed by the switch to Ubuntu and SwiftPM
+27. Tuples, labels, destructuring, and pattern matching
+28. Typed regex literals and captures
+29. `Codable` with `JSONEncoder` and `JSONDecoder`
+30. Result builders and a small DSL, leading into Hummingbird’s route builder
+31. The switch to Ubuntu, SwiftPM, Argument Parser, and the Hummingbird demo
 
 The pages are intentionally finer-grained than slides. Skip pages when time is short; do not merge unrelated concepts into a page merely to reduce the page count.
 
@@ -75,12 +79,14 @@ The pages are intentionally finer-grained than slides. Skip pages when time is s
 Move from experimentation to a normal project without changing the language or rewriting the model:
 
 1. Open a prepared SwiftPM package containing the same `User` type.
-2. Show `Package.swift`, the library target, executable target, and test target.
+2. Show `Package.swift`, the library, three executable products, test target, and pinned package dependencies.
 3. Use the Swift extension’s completion, navigation, diagnostics, test integration, and debugger.
-4. Run `swift build`, `swift test`, and `swift run` in the integrated terminal.
-5. Add or inspect the HTTP server or command-line client.
-6. Introduce concurrent requests, the `UserStore` actor, and the actor-reentrancy cache example.
-7. Finish with the Linux release build and the static-versus-dynamic binary-size comparison.
+4. Run `swift build`, `swift test`, and `swift run swift-talk` in the integrated terminal.
+5. Show the generated help from `swift-talk-client --help` and point out `@Option`, `@Flag`, and `@Argument`.
+6. Start `swift-talk-server`, then list and create users with the dedicated client.
+7. Point from Hummingbird’s result-builder route DSL to the shared Codable models and the `UserStore` actor.
+8. Contrast the actor’s atomic create operation with the reentrant cache method that suspends at `await`.
+9. Finish with the Linux release build and the static-versus-dynamic binary-size comparison.
 
 The transition makes two points without a separate argument: Swift development does not require Xcode, and SwiftPM gives the Apple and Linux environments the same project boundary.
 
@@ -161,6 +167,77 @@ func greeting(for user: User) -> String {
 - Functions have labeled parameters by default, making call sites readable.
 - Enums can carry data and support exhaustive pattern matching.
 - Closures, extensions, generics, protocols, and error handling are part of the normal language rather than separate frameworks.
+
+### Tuples: several values without inventing a type
+
+```swift
+func splitName(_ fullName: String) -> (first: String, last: String?) {
+    let parts = fullName.split(separator: " ", maxSplits: 1).map(String.init)
+    return (parts[0], parts.count > 1 ? parts[1] : nil)
+}
+
+let name = splitName("Grace Hopper")
+print(name.first)
+
+let (first, last) = name
+```
+
+- Tuple elements may be named and destructured.
+- They are useful for small, local groupings and multiple return values.
+- Use a struct when the value has lasting domain meaning, invariants, or behavior.
+
+### Regex: parsing with typed captures
+
+```swift
+let measurement = /(?<value>\d+)\s*(?<unit>ms|s)/
+
+if let match = "250 ms".wholeMatch(of: measurement) {
+    let value = Int(match.output.value)!
+    print(value, match.output.unit)
+}
+```
+
+- Regex literals are part of the language and checked by the compiler.
+- Named captures are visible in the result type instead of being accessed only through integer indexes.
+- Regex builders provide a compositional alternative when a large literal becomes hard to read.
+
+### `Codable` is not JSON
+
+```swift
+let user = User(name: "Ada", email: "ada@example.com")
+
+let data = try JSONEncoder().encode(user)
+let copy = try JSONDecoder().decode(User.self, from: data)
+```
+
+- `Codable` is the combination of `Encodable` and `Decodable`; it describes how a type participates in keyed or unkeyed encoding.
+- JSON appears only because this example chooses `JSONEncoder` and `JSONDecoder`.
+- The same model can use a property-list encoder or a third-party format without becoming a new model type.
+- In the later server demo, the client and Hummingbird agree to represent these shared `Codable` values as JSON over HTTP.
+
+### Result builders: ordinary syntax shaped into a DSL
+
+```swift
+@resultBuilder
+enum ListBuilder {
+    static func buildBlock(_ lines: String...) -> [String] { lines }
+}
+
+func list(@ListBuilder _ content: () -> [String]) -> [String] {
+    content()
+}
+
+let topics = list {
+    "Values"
+    "Concurrency"
+    "Deployment"
+}
+```
+
+- A result builder transforms the statements in a closure into a value.
+- It enables Swift-native DSLs while preserving completion, types, and compiler diagnostics.
+- SwiftUI view declarations and Hummingbird route declarations are practical examples.
+- Show the tiny builder in the playground, then reveal the real `RouterBuilder` in Ubuntu.
 
 ---
 
@@ -629,6 +706,61 @@ Important teaching points:
 - `Package.resolved` can record dependency revisions for reproducible application builds.
 - The package boundary is also the unit used by the static Linux release build shown earlier.
 
+### Typed command lines with Argument Parser
+
+The dedicated HTTP client uses Apple’s Argument Parser package instead of manually indexing `CommandLine.arguments`:
+
+```swift
+@main
+struct SwiftTalkClient: AsyncParsableCommand {
+    @Option(name: .shortAndLong)
+    var server = "http://127.0.0.1:8080"
+
+    @Option var email: String?
+    @Flag var json = false
+    @Argument var name: String?
+
+    mutating func run() async throws {
+        // List users, or POST a new user when a name was supplied.
+    }
+}
+```
+
+Run `swift-talk-client --help` before opening the implementation. The generated usage text makes the payoff visible first: declarations supply parsing, validation, help, and shell-friendly error reporting. The client also demonstrates portable Foundation networking by conditionally importing `FoundationNetworking` on Linux.
+
+### Hummingbird: result-builder routes and actor-owned state
+
+```swift
+let store = UserStore(seed: sampleUsers)
+
+let router = RouterBuilder(context: BasicRouterRequestContext.self) {
+    Get("/users") { _, _ in
+        await store.allUsers()
+    }
+
+    Post("/users") { request, context -> Response in
+        let input = try await request.decode(
+            as: CreateUserRequest.self,
+            context: context
+        )
+        let user = await store.create(input)
+        return try context.responseEncoder.encode(
+            user,
+            from: request,
+            context: context
+        )
+    }
+}
+```
+
+This combines several earlier ideas in one small real program:
+
+- `RouterBuilder` turns route declarations into Hummingbird’s typed router.
+- Shared `Codable & Sendable` request and response values cross the client/server and concurrency boundaries.
+- Concurrent handlers call a `UserStore` actor rather than mutating a shared dictionary directly.
+- `create` contains no suspension point, so assigning an ID and inserting the user form one actor-isolated operation.
+- Contrast that with the cache example: once an actor method itself reaches `await`, it must reconsider assumptions before committing state.
+
 ### SwiftPM in my projects
 
 - `hetzner-dyndns-cgi`: library, CGI executable, and tests in one package.
@@ -707,11 +839,13 @@ This is the bridge from language features to engineering practice: the compiler 
 #### Act two: VS Code on Ubuntu
 
 1. Open the prepared SwiftPM version of the same model.
-2. Show the library, executable, and test targets in `Package.swift`.
+2. Show the library, three executable products, tests, and pinned dependencies in `Package.swift`.
 3. Build, test, run, and stop once at a breakpoint.
-4. Run or inspect the small server and send it a request with `curl`.
-5. Introduce the actor, then show why state must be reconsidered after `await`.
-6. Build and inspect the `hetzner-dyndns-cgi` Linux binaries with `--static-swift-stdlib`, `file`, and `ldd`.
+4. Run `swift-talk-client --help` to reveal the CLI generated from `@Option`, `@Flag`, and `@Argument`.
+5. Start `swift-talk-server`; use the dedicated client to list users, add one, and print the JSON response.
+6. Trace one request through the Hummingbird route DSL, shared `Codable` model, and `UserStore` actor.
+7. Contrast the actor’s synchronous `create` operation with the reentrant cache method that suspends at `await`.
+8. Build and inspect the `hetzner-dyndns-cgi` Linux binaries with `--static-swift-stdlib`, `file`, and `ldd`.
 
 Keep prepared checkpoints for both acts. If live editing fails, switch to the next checkpoint and continue the explanation without changing examples.
 
@@ -798,6 +932,8 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [Swift documentation](https://www.swift.org/documentation/)
 - [Swift Package Manager documentation](https://www.swift.org/documentation/package-manager/)
 - [Swift Package Manager repository](https://github.com/swiftlang/swift-package-manager)
+- [Swift Argument Parser](https://github.com/apple/swift-argument-parser)
+- [Hummingbird](https://github.com/hummingbird-project/hummingbird)
 - [A Swift Tour: Explore Swift’s features and design — WWDC24](https://developer.apple.com/videos/play/wwdc2024/10184/)
 - [Swift Playground](https://developer.apple.com/swift-playground/)
 - [Configuring VS Code for Swift development](https://www.swift.org/documentation/articles/getting-started-with-vscode-swift.html)
@@ -841,6 +977,9 @@ Swift is not “easy Rust,” “native Kotlin,” or “modern C++.” It has i
 - [ ] Decide whether to demonstrate the existing `container`-based dual-architecture script or a shorter single-architecture command.
 - [ ] Choose one `Package.swift` manifest to show and pre-resolve its dependencies before the talk.
 - [x] Prepare the Swift Playground pages or checkpoints for values, errors, optionals, and protocols.
+- [x] Add playground pages for tuples, regexes, Codable with JSON, and result-builder DSLs.
+- [x] Prepare the Argument Parser client and actor-backed Hummingbird server.
+- [x] Build the complete server/client package and run its five tests with the official Swift 6.4 Linux ARM64 toolchain.
 - [ ] Prepare the matching SwiftPM package on the Ubuntu demo machine and verify the official Swift extension, debugger, and test explorer.
 - [ ] Increase editor, result, terminal, and diagnostic text sizes for the projector.
 - [ ] Keep terminal-only commands and completed source checkpoints ready as live-demo fallbacks.
