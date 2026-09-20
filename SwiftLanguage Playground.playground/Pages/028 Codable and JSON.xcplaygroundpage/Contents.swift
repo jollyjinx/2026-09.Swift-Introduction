@@ -3,7 +3,7 @@
 import Foundation
 
 /*:
-# 29 — `Codable` + `JSONEncoder` = JSON
+# 28 — `Codable` + `JSONEncoder` = JSON
 
 - `Codable` describes how values are encoded and decoded.
 - The encoder chooses the wire format; `Codable` itself is format-neutral.

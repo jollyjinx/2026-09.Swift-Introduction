@@ -1,7 +1,7 @@
 //: [Previous](@previous)
 
 /*:
-# 30 — Result builders create Swift DSLs
+# 29 — Result builders create Swift DSLs
 
 - Ordinary Swift syntax becomes a declarative input language.
 - The builder combines expressions into a final value.

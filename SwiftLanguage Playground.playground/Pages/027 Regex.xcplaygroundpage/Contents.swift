@@ -1,7 +1,7 @@
 //: [Previous](@previous)
 
 /*:
-# 28 — Regex literals and functional builders
+# 27 — Regex literals and functional builders
 
 - Regex syntax is part of Swift source.
 - A literal is concise; `RegexBuilder` composes a pattern from Swift values.

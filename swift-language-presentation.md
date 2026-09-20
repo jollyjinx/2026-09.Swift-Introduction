@@ -41,7 +41,7 @@ Prepare each stage as a separate playground page or checkpoint. Live typing shou
 The prepared `SwiftLanguage Playground.playground` uses this page order:
 
 1. First contact and immediate feedback
-2. Immutable and mutable bindings, inference, and explicit conversion
+2. Immutable and mutable bindings; integer and floating-point families; `Bool`, `String`, `Character`; explicit conversion; and tuples
 3. Optionals, unwrapping, and defaults
 4. Operators, closed ranges, half-open ranges, and pattern matching
 5. Unicode-correct strings and characters
@@ -66,11 +66,10 @@ The prepared `SwiftLanguage Playground.playground` uses this page order:
 24. Actor isolation and `Sendable`
 25. Actor reentrancy: observe the stale cache overwrite across `await`
 26. Re-check actor state after suspension before committing a result
-27. Tuples, labels, destructuring, and pattern matching
-28. Typed regex literals and captures
-29. `Codable` with `JSONEncoder` and `JSONDecoder`
-30. Result builders and a small DSL, leading into Hummingbird’s route builder
-31. The switch to Ubuntu, SwiftPM, Argument Parser, and the Hummingbird demo
+27. Typed regex literals, functional builders, and converted captures
+28. `Codable` with `JSONEncoder` and `JSONDecoder`
+29. Result builders and a small DSL, leading into Hummingbird’s route builder
+30. The switch to Ubuntu, SwiftPM, Argument Parser, and the Hummingbird demo
 
 The pages are intentionally finer-grained than slides. Skip pages when time is short; do not merge unrelated concepts into a page merely to reduce the page count.
 

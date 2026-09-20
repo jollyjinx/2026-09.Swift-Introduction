@@ -8,7 +8,7 @@ The talk connects Swift’s safety, value semantics, concurrency model, native p
 
 ## Xcode playground
 
-Open [`SwiftLanguage Playground.playground`](SwiftLanguage%20Playground.playground) for the first half of the talk. Its 31 independently runnable pages follow a presentation-sized version of the Swift Language Guide’s progression: fundamentals, modeling, abstraction, memory, ownership, concurrency, and expressive tools such as tuples, typed regexes, Codable JSON, and result-builder DSLs. The final page cues the switch to the Ubuntu SwiftPM project.
+Open [`SwiftLanguage Playground.playground`](SwiftLanguage%20Playground.playground) for the first half of the talk. Its 30 independently runnable pages follow a presentation-sized version of the Swift Language Guide’s progression: fundamentals, modeling, abstraction, memory, ownership, concurrency, and expressive tools such as tuples, typed regexes, Codable JSON, and result-builder DSLs. The final page cues the switch to the Ubuntu SwiftPM project.
 
 ## Live demo package
 

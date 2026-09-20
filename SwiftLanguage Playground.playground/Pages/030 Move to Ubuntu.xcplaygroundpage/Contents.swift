@@ -1,7 +1,7 @@
 //: [Previous](@previous)
 
 /*:
-# 31 — Same package, macOS and Linux
+# 30 — Same package, macOS and Linux
 
 - Swift Package Manager resolves the same targets and dependencies.
 - Argument Parser turns typed properties into a command-line interface.
