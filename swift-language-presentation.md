@@ -189,17 +189,37 @@ let (first, last) = name
 ### Regex: parsing with typed captures
 
 ```swift
-let measurement = /(?<value>\d+)\s*(?<unit>ms|s)/
+import RegexBuilder
+
+enum TimeUnit: String {
+    case milliseconds = "ms"
+    case seconds = "s"
+}
+
+let measurement = Regex {
+    TryCapture {
+        OneOrMore(.digit)
+    } transform: { Int($0) }
+
+    ZeroOrMore(.whitespace)
+
+    TryCapture {
+        ChoiceOf { "ms"; "s" }
+    } transform: { TimeUnit(rawValue: String($0)) }
+}
 
 if let match = "250 ms".wholeMatch(of: measurement) {
-    let value = Int(match.output.value)!
-    print(value, match.output.unit)
+    let value: Int = match.output.1
+    let unit: TimeUnit = match.output.2
+    print(value, unit)
 }
 ```
 
-- Regex literals are part of the language and checked by the compiler.
-- Named captures are visible in the result type instead of being accessed only through integer indexes.
-- Regex builders provide a compositional alternative when a large literal becomes hard to read.
+- First show the concise literal `/\d+/` with `matches(of:)` to find every occurrence.
+- Then build the structured pattern with the functional `RegexBuilder` DSL.
+- `TryCapture` performs validation and conversion while matching. A failed `Int` or `TimeUnit` conversion means the pattern does not match.
+- The successful match contains an `Int` and `TimeUnit`, not two unvalidated strings; the explicit declarations above make that compile-time result visible.
+- `wholeMatch(of:)` requires the entire input to conform, while `firstMatch(of:)` searches within larger text.
 
 ### `Codable` is not JSON
 
