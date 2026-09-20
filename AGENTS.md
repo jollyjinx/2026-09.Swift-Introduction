@@ -11,7 +11,7 @@ Edit `swift-language-presentation.md`. It is the current source of truth for the
 
 The repository root is also the prepared SwiftPM live demo. Keep the `TalkKit` library, `swift-talk` executable, and `TalkKitTests` target small enough to explain on stage. The model and actor examples should remain aligned with the snippets in the presentation outline.
 
-`SwiftLanguage Playground.playground` is the Xcode presentation path. Keep each page independently runnable, concise enough to project, and limited to prompts rather than speaker prose. Preserve the numbered page order and end by moving the same model into the Ubuntu SwiftPM demo.
+`SwiftLanguage Playground.playground` is the Xcode presentation path. Keep each page independently runnable, concise enough to project, and limited to prompts rather than speaker prose. Preserve its Swift Language Guide-inspired progression and numbered page order, and end by moving the same model into the Ubuntu SwiftPM demo.
 
 ## Audience and tone
 

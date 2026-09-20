@@ -32,15 +32,7 @@ The talk should not introduce Swift only through finished slides. Let the audien
 
 ### Part one: Swift Playground on macOS
 
-Open a blank playground and build a small `User` model step by step. Keep the first examples small enough that the result of each edit is immediately visible.
-
-1. Enter an expression and show its result.
-2. Introduce `var`, then replace it with `let` and let the compiler explain the mutation error.
-3. Define a `User` struct and let type inference remove redundant annotations.
-4. Copy an array of friends, mutate one copy, and show that the other value does not change.
-5. Add an enum for domain errors, a throwing method, and `do`/`catch`.
-6. Look up a user in a dictionary and let the inferred optional lead into `if let` and `guard`.
-7. Add a small protocol and extension only after the concrete model already works.
+Open the prepared playground and grow from expressions into a small `User` model one concept at a time. Keep each example small enough that its result is immediately visible. The progression is a presentation-sized adaptation of [The Swift Programming Language — Language Guide](https://docs.swift.org/latest/documentation/the-swift-programming-language/): fundamentals first, then modeling, abstraction, memory, and concurrency.
 
 Use the playground’s completion, diagnostics, result display, and console as part of the explanation. Deliberately trigger two or three useful compiler errors. The audience should see that the compiler participates in the design process.
 
@@ -49,16 +41,34 @@ Prepare each stage as a separate playground page or checkpoint. Live typing shou
 The prepared `SwiftLanguage Playground.playground` uses this page order:
 
 1. First contact and immediate feedback
-2. Values, immutability, inference, and explicit conversion
-3. Structs, functions, dictionary lookup, and optionals
-4. Value semantics, copy-on-write, and class identity
-5. Enums, associated values, and exhaustive switching
-6. Typed errors and visible failure paths
-7. Protocols, extensions, collection algorithms, and generics
-8. Borrowing, exclusive `inout` mutation, and the path toward `Span`
-9. Tasks, `Sendable`, and actor isolation
-10. Actor reentrancy: the world may change across `await`
-11. The same `User` model encoded with `Codable`, followed by the switch to Ubuntu and SwiftPM
+2. Immutable and mutable bindings, inference, and explicit conversion
+3. Optionals, unwrapping, and defaults
+4. Operators, closed ranges, half-open ranges, and pattern matching
+5. Unicode-correct strings and characters
+6. Arrays, sets, and dictionaries
+7. Control flow and `switch` patterns
+8. Functions, argument labels, defaults, and tuple results
+9. Closures and collection transformations
+10. Enumerations, associated values, and exhaustive switching
+11. Struct values and class identities
+12. Stored and computed properties, plus mutating methods
+13. Initialization, normalization, invariants, and failable initializers
+14. Class inheritance, designated initialization, and convenience initialization
+15. Optional chaining
+16. Typed errors, pattern-matched recovery, and `defer`
+17. Extensions
+18. Protocols, protocol extensions, `some`, and `any`
+19. Generic functions, containers, constraints, and subscripts
+20. Collection value semantics and copy-on-write
+21. Automatic Reference Counting, `weak`, and `deinit`
+22. Borrowing, exclusive `inout` mutation, and the path toward `Span`
+23. Structured concurrency with tasks, `async`, `await`, and `async let`
+24. Actor isolation and `Sendable`
+25. Actor reentrancy: observe the stale cache overwrite across `await`
+26. Re-check actor state after suspension before committing a result
+27. The same `User` model encoded with `Codable`, followed by the switch to Ubuntu and SwiftPM
+
+The pages are intentionally finer-grained than slides. Skip pages when time is short; do not merge unrelated concepts into a page merely to reduce the page count.
 
 ### Part two: VS Code on Ubuntu
 
