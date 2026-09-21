@@ -47,11 +47,3 @@ func demo() async throws {
 }
 
 try await demo()
-
-/*
-A task supports multiple waiters and retains its completed result.
-Later calls reuse that result. Failed requests are removed so a later call can retry.
-
-The offline server responds after a delay without waiting for four requests.
-The shared task belongs to the cache; cancelling one caller does not cancel it.
-*/

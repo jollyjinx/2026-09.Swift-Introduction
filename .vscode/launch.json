@@ -5,6 +5,36 @@
             "request": "launch",
             "args": [],
             "cwd": "${workspaceFolder}",
+            "name": "Check presentation",
+            "target": "check-presentation",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug check-presentation"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "Compare Linux binaries",
+            "target": "compare-linux-binaries",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug compare-linux-binaries"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "name": "Presentation launcher",
+            "target": "present",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug present"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder}",
             "name": "001 — Strings and Interpolation",
             "target": "001-strings-and-interpolation",
             "configuration": "debug",
@@ -315,10 +345,10 @@
             "request": "launch",
             "args": [],
             "cwd": "${workspaceFolder}",
-            "name": "032 — Request and Response Models",
-            "target": "032-request-and-response-models",
+            "name": "032 — Macros and Observation",
+            "target": "032-macros-and-observation",
             "configuration": "debug",
-            "preLaunchTask": "swift: Build Debug 032-request-and-response-models"
+            "preLaunchTask": "swift: Build Debug 032-macros-and-observation"
         },
         {
             "type": "swift",

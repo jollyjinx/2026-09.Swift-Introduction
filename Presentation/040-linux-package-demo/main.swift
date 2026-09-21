@@ -30,7 +30,7 @@ Use another terminal:
 Trace JSON through the route closure, `UserStore` actor, and response model.
 `create` assigns an ID and inserts the record without suspending internally.
 
-Finish with `./scripts/compare-linux-binaries.sh`.
+Finish with `swift run compare-linux-binaries`.
 */
 
 print("""
@@ -47,5 +47,5 @@ Client terminal:
   swift run swift-talk-client --json
 
 Linux binary sizes:
-  ./scripts/compare-linux-binaries.sh
+  swift run compare-linux-binaries
 """)

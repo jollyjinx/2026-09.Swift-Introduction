@@ -6,7 +6,7 @@ Presentation structure and speaker notes for programmers coming from other langu
 
 - **Audience:** programmers who already know at least one other language, with no Swift or Apple-platform experience assumed.
 - **Goal:** let the audience read a small Swift program and understand why its language features appear.
-- **Length:** 62 minutes of prepared material plus 3–13 minutes for questions or selected detours.
+- **Length:** 64 minutes of prepared material plus 3–11 minutes for questions or selected detours.
 - **Through-line:** grow a `User` value into a model shared by a command-line client and a Linux HTTP service.
 - **Environments:** present the numbered SwiftPM executables in Xcode or VS Code on macOS or Ubuntu; finish with the client/server demo in the same package.
 
@@ -36,7 +36,7 @@ The presentation lives in one Swift package with 40 numbered executable targets 
 | 5 | What if two callers need the same state? | Class identity and explicit initialization | 4 |
 | 6 | How can this code serve more than one type? | Protocols, extensions, one generic, Codable | 7 |
 | 7 | What if requests overlap? | Tasks, suspension, actors, Sendable | 7 |
-| 8 | How do libraries make this expressive? | Closures, result-builder use, property-wrapper use | 4 |
+| 8 | How do libraries make this expressive? | Result builders, property wrappers, macros and Observation | 6 |
 | 9 | Can we build and test the same ideas on Linux? | SwiftPM, Swift Testing, the prepared server and client | 15 |
 | 10 | What does shipping it involve? | Native deployment and one measured comparison | 4 |
 | 11 | Where would I use it? | Personal examples, limits, and takeaways | 3 |
@@ -47,7 +47,7 @@ Use at most one substantial new language idea per reveal. A section may contain 
 
 Some standard-library names necessarily arrive before their full machinery: explain `: Error` as “this enum can be thrown” in section 4, then revisit the conformance syntax in section 6. That is the one explicit early protocol preview. Keep `Codable`, `Sendable`, `some`, and `any` out of the opening declaration.
 
-For a 60-minute slot, shorten the deeper explanations of ARC, ownership, and reentrancy by five minutes and keep three minutes for questions. For 75 minutes, add at most five minutes of depth and retain eight minutes for questions. Keep the SwiftPM and testing sequence: it shows how the examples become maintainable code.
+For a 60-minute slot, shorten the deeper explanations of ARC, ownership, and reentrancy by seven minutes and keep three minutes for questions. For 75 minutes, add at most three minutes of depth and retain eight minutes for questions. Keep the SwiftPM and testing sequence: it shows how the examples become maintainable code.
 
 ---
 
@@ -435,7 +435,48 @@ Preview just these two stored properties from the prepared client:
 @Argument var name: String?
 ```
 
-These declarations use Argument Parser. The annotations let the library supply parsing behavior for the familiar property types. Page 031 runs a small greeting command: show `--help`, pass a name, then add `--json`. The prepared HTTP client applies the same wrappers to network requests. The wrapper implementation and macros are optional library-author material.
+These declarations use Argument Parser. The annotations let the library supply parsing behavior for the familiar property types. Page 031 runs a small greeting command: show `--help`, pass a name, then add `--json`. The prepared HTTP client applies the same wrappers to network requests. Keep the wrapper implementation for optional library-author discussion.
+
+### Reveal 3: a macro generates the repetitive code
+
+The next need is to know when a shared user's name changes. Page 032 uses the `Observation` module:
+
+```swift
+import Observation
+
+@Observable
+final class UserProfile {
+    var name = "Ada"
+    var email: String?
+}
+```
+
+`@Observable` is an attached macro: it generates Swift declarations and accessors at compile time, adding `Observable` conformance and property-access/change tracking. Expand the macro in the editor if useful. Compare this with syntax-tree macros in Rust; Swift macros work with parsed syntax, and their expansion is type-checked. This differs from C preprocessor text substitution. Using a supplied macro needs no custom macro target; writing one is an optional library-author topic.
+
+### Reveal 4: observe a property without a UI framework
+
+```swift
+let user = UserProfile()
+
+withObservationTracking {
+    print("Name: \(user.name)")
+} onChange: {
+    print("The observed name is about to change")
+}
+
+user.email = "ada@example.com" // Was not read: no callback.
+user.name = "Grace"            // Callback runs before the change.
+print("Name: \(user.name)")
+user.name = "Margaret"         // Register tracking again for another callback.
+```
+
+Tracking observes the properties accessed by the first closure. Its callback fires once, before the first relevant mutation; it is not a permanent subscription. Keep the callback's message independent of the new value. `@Observable` does not add actor isolation or make the model safe for concurrent mutation.
+
+**Linux:** `Observation` and `@Observable` are part of the open-source Swift toolchain and work on Linux. This console example imports only `Observation`. SwiftUI is a separate Apple-platform framework that consumes Observation; Linux support for Observation does not imply SwiftUI support. Verify the runnable page with the talk's Swift 6.4 Linux toolchain.
+
+Connect the spellings: an attached macro uses `@` (`@Observable`, later `@Test`); a freestanding macro uses `#` (later `#expect` and `#require`). An `@` alone does not identify a macro: `@Argument` is a property wrapper and `@MainActor` is an isolation attribute.
+
+References: [Swift macros](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/macros/) and [SE-0395: Observation](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0395-observability.md).
 
 **Transition:** “We have met the language constructs in the finished program. Let’s connect these examples to the complete client and server and run the same package on Linux.”
 
@@ -472,7 +513,7 @@ swift run swift-talk
 
 Pages 036–039 show real examples from `Tests/TalkKitTests/TalkKitTests.swift`. Show the labeled test excerpt, then run the executable: it invokes the actual filtered `swift test` command. The implementation stays in the test target, and a failing test produces a failing process exit status.
 
-1. Start with `greetingIncludesEmailWhenPresent`. Explain `@Test`, then `#expect`, and run the selected test.
+1. Start with `greetingIncludesEmailWhenPresent`. Connect `@Test` (an attached macro) and `#expect` (a freestanding macro) to page 032, then run the selected test. `#expect` generates code that captures expression values for failure diagnostics.
 2. Temporarily change the expected greeting to `"Hello, Ada."`. Rerun the test and inspect the actual/expected values in the failure. Restore `"Hello, Ada <ada@example.com>."` and rerun it successfully.
 3. Open `greetingFormatsUsers`. `@Test(arguments:)` applies one test body to four paired inputs and expected outputs, covering present and absent email plus Unicode names. Add a row instead of copying the test body. Each case has separate diagnostics.
 4. Contrast varying arguments with rerunning the same cases: use `--maximum-repetitions 3` to repeat the selected test run three times.
@@ -529,7 +570,7 @@ Use [the server/client runbook](docs/server-client-demo.md) for operational comm
 
 ## 10. Native deployment, with a measured example
 
-Run the prepared `scripts/compare-linux-binaries.sh` comparison, or show output captured from the same toolchain and machine if build time would break the flow. Explain the executable and its required shared libraries with `file` and `ldd`.
+Run the prepared `swift run compare-linux-binaries` comparison, or show output captured from the same toolchain and machine if build time would break the flow. Explain the executable and its required shared libraries with `file` and `ldd`.
 
 Use the already recorded talk-package measurements as historical evidence: on Ubuntu 24.04 ARM64 with Swift 6.4, the unstripped `swift-talk` release executable measured about 127 KB with the dynamic Swift runtime and 9.6 MB with `--static-swift-stdlib`. Label the toolchain and configuration and refresh the measurement for the event. These numbers describe `swift-talk`, not the Hummingbird server or every Swift program.
 
@@ -561,7 +602,7 @@ Final question: “Which small tool or service in your own stack would let you t
 
 ## Executable checkpoints
 
-Open [`Package.swift`](Package.swift) in Xcode or the repository in VS Code. Follow the [numbered source index](Presentation/README.md). Each page has its own executable product and debugger configuration. Show its `main.swift` and run `swift run <number>-<feature>` or `python3 scripts/present.py <number>`. Introduce the need, reveal the code, predict the outcome, and run it. Familiar declarations appear under “Supporting Declarations.” Package inspection and test pages execute real SwiftPM commands.
+Open [`Package.swift`](Package.swift) in Xcode or the repository in VS Code. Follow the [numbered source index](Presentation/README.md). Each page has its own executable product and debugger configuration. Show its `main.swift` and run `swift run <number>-<feature>` or `swift run present <number>`. Introduce the need, reveal the code, predict the outcome, and run it. Familiar declarations appear under “Supporting Declarations.” Package inspection and test pages execute real SwiftPM commands.
 
 | Story | Pages | Why the next feature appears |
 |---|---|---|
@@ -570,25 +611,25 @@ Open [`Package.swift`](Package.swift) in Xcode or the repository in VS Code. Fol
 | Shared identity and lifetime | 013–014 | Callers share one mutable store; strong and weak references explain its lifetime |
 | Capabilities and reuse | 015–021 | A request and user share a capability; constrained collection extensions remove duplicates, closures reuse behavior, ownership refines value handling, and Codable supplies a wire format |
 | Concurrent requests | 022–028 | Suspension leads to actor isolation and Sendable, then child tasks, rechecking state, and sharing in-flight requests |
-| Expressive libraries | 029–031 | Closures and types support HTML and regex builders; property wrappers describe a command line |
-| Modules and packages | 032–035 | Request/response types, access control, SwiftPM targets/products, and dependencies |
+| Expressive libraries | 029–032 | HTML and regex builders, command-line property wrappers, and macros generating observable properties |
+| Modules and packages | 033–035 | Access control, SwiftPM targets/products, and dependencies |
 | Swift Testing | 036–039 | Assertions, failure diagnostics, parameterized cases, repetitions, and async tests |
 | Linux demo | 040 | Build, test, and run the same package in Ubuntu |
 
-All deeper material stays in this same package. Use ARC, ownership, reentrancy, and regex at the depth the audience and available time justify. The 62-minute timing above is the shorter version; allow the remaining time in a 75-minute slot for those deeper examples. This is one presentation, with no separate workbook to switch to.
+All deeper material stays in this same package. Use ARC, ownership, reentrancy, and regex at the depth the audience and available time justify. The 64-minute timing above is the shorter version; allow the remaining time in a 75-minute slot for those deeper examples. This is one presentation, with no separate workbook to switch to.
 
 Page 002 retains the numeric examples from the locally edited Types page, and page 005 retains its tuple examples. The Unicode, ARC, ownership, reentrancy, and regex material is consolidated from the original presentation beside its prerequisites. Duplicate introductory examples have been removed.
 
 The async pages use top-level `await` without an Xcode-specific runner. Pages 026–028 import one `EmojiSupport` module. Page 029 presents its HTML declaration before revealing the implementation. Page 031 runs a real Argument Parser command with generated help and JSON output.
 
-Page 033 imports `TalkKit` and shows its public declarations as a library excerpt. Page 032 explains `CreateUserRequest` and the separate ID-bearing `UserRecord`. Pages 034–039 run package inspection and real tests before the client/server handoff on page 040.
+Introduce `CreateUserRequest` and `UserRecord` in the client/server demo where their roles are visible. Page 033 imports `TalkKit` and shows its public declarations as a library excerpt. Pages 034–039 run package inspection and real tests before the client/server handoff on page 040.
 
-Run `python3 scripts/check-presentation.py` to build the package, run its tests, and execute all 40 pages on macOS or Ubuntu. Use `SWIFT_BUILD_SYSTEM=native` for the documented local Xcode beta fallback. The default Ubuntu commands need no build-system override.
+Run `swift run check-presentation` to build the package, run its tests, and execute all 40 pages on macOS or Ubuntu. Use `SWIFT_BUILD_SYSTEM=native` for the documented local Xcode beta fallback. The default Ubuntu commands need no build-system override.
 
 Additional preparation:
 
 - [x] Migrate the presentation to one Swift package with 40 consecutive executables.
-- [ ] Rehearse the 62-minute main route once, timing section 9 in particular.
+- [ ] Rehearse the 64-minute main route once, timing sections 8 and 9 in particular.
 - [ ] Keep two compiler demonstrations: mutation of a `let` value and a missing `await` at the actor boundary. Revert intentional errors after each reveal.
 - [ ] Verify the Ubuntu editor, debugger, test explorer, and pre-resolved package dependencies.
 - [ ] Keep completed checkpoints and a terminal-only fallback ready.
@@ -828,14 +869,13 @@ Reference the Apple session [Protect mutable state with Swift actors](https://de
 
 ### Live demo: build a Linux release binary
 
-Use the project’s existing release script so the audience sees a real deployment path rather than a toy benchmark:
+Run the presentation package’s Swift comparison command on Ubuntu:
 
 ```sh
-cd /Users/jolly/GitHub/hetzner-dyndns-cgi
-./build-linux-static.sh
+swift run compare-linux-binaries
 ```
 
-The script builds both architectures in Swift Linux containers. The essential command inside the container is:
+The CGI project is a separate example of deploying for both architectures. Its essential SwiftPM build command inside the appropriate Linux toolchain is:
 
 ```sh
 swift build \
@@ -876,7 +916,7 @@ Demo idea: show `swift build -c release`, run `file` and `ldd`, then compare the
 The prepared talk package provides a small, repeatable live comparison. On the Ubuntu 24.04 ARM64 demo VM with Swift 6.4, its unstripped release executable measured **127 KB** with the normal dynamic Swift runtime and **9.6 MB** with `--static-swift-stdlib`. Both variants still linked dynamically against glibc and the usual C++/math support libraries. Run the checked-in comparison with:
 
 ```sh
-./scripts/compare-linux-binaries.sh
+swift run compare-linux-binaries
 ```
 
 This is the direct answer to “how small is it when libc remains dynamic?”: for this small concurrency-using program, roughly 10 MB when Swift is embedded but libc is shared, or roughly 127 KB when Swift is shared too. Exact numbers vary with Swift release, architecture, imports, optimization, stripping, and which APIs the program actually uses.

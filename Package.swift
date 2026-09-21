@@ -40,7 +40,7 @@ let presentationPages = [
     "029-result-builders",
     "030-regular-expressions",
     "031-property-wrappers-and-argument-parser",
-    "032-request-and-response-models",
+    "032-macros-and-observation",
     "033-access-control-and-modules",
     "034-swift-package-manager",
     "035-package-dependencies",
@@ -84,6 +84,9 @@ let package = Package(
         .macOS(.v15),
     ],
     products: [
+        .executable(name: "check-presentation", targets: ["PresentationCheck"]),
+        .executable(name: "compare-linux-binaries", targets: ["LinuxBinaryComparison"]),
+        .executable(name: "present", targets: ["PresentationRunner"]),
         .library(name: "TalkKit", targets: ["TalkKit"]),
         .executable(name: "swift-talk", targets: ["SwiftTalk"]),
         .executable(name: "swift-talk-server", targets: ["SwiftTalkServer"]),
@@ -100,6 +103,24 @@ let package = Package(
         ),
     ],
     targets: [
+        .executableTarget(
+            name: "PresentationCheck",
+            dependencies: ["PresentationTools", .product(name: "ArgumentParser", package: "swift-argument-parser")],
+            swiftSettings: swiftSettings
+        ),
+        .executableTarget(
+            name: "LinuxBinaryComparison",
+            dependencies: ["PresentationTools", .product(name: "ArgumentParser", package: "swift-argument-parser")],
+            swiftSettings: swiftSettings
+        ),
+        .executableTarget(
+            name: "PresentationRunner",
+            dependencies: [
+                "PresentationTools",
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+            ],
+            swiftSettings: swiftSettings
+        ),
         .target(name: "EmojiSupport", swiftSettings: swiftSettings),
         .target(name: "PresentationTools", swiftSettings: swiftSettings),
         .target(
@@ -127,6 +148,11 @@ let package = Package(
                 "TalkKit",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ],
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "PresentationToolsTests",
+            dependencies: ["PresentationTools"],
             swiftSettings: swiftSettings
         ),
         .testTarget(

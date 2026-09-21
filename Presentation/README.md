@@ -5,15 +5,17 @@ Open its `main.swift` to present the code, then run it by product name or page n
 
 ```bash
 swift run 028-shared-tasks
-python3 scripts/present.py 28
-python3 scripts/present.py 31 -- Grace --json
+swift run present 28
+swift run present 31 -- Grace --json
 ```
 
-Run commands from the repository root. Open `Package.swift` in Xcode and select the numbered executable scheme, or open the repository in VS Code on macOS or Ubuntu. Swift 6.4 or later is required. The optional launcher and verification scripts also require Python 3. There is no playground runner or generated copy of the examples.
+Run commands from the repository root. Open `Package.swift` in Xcode and select the numbered executable scheme, or open the repository in VS Code on macOS or Ubuntu. Swift 6.4 or later is required. There is no playground runner or generated copy of the examples.
 
 Pages 034–035 invoke SwiftPM to show the package and dependency graph. Pages 036–039 launch the actual filtered Swift Testing suite, including repetitions on page 038. These pages require the Swift toolchain and source checkout; failures preserve SwiftPM's exit status. For page 037, edit the expectation in `Tests/TalkKitTests/TalkKitTests.swift`, rerun, then restore it.
 
 The async examples use a top-level `await` in `main.swift`. Pages 026–028 import the same `EmojiSupport` module. Page 031 runs Argument Parser; page 033 imports the real `TalkKit` library.
+
+Page 032 demonstrates `@Observable` and `withObservationTracking` using only the cross-platform `Observation` module. The callback fires once, before the first change to a property read in the tracking closure. Register tracking again to continue observing. Later Swift Testing pages revisit macros with `@Test`, `#expect`, and `#require`.
 
 ## Running order
 
@@ -50,7 +52,7 @@ The async examples use a top-level `await` in `main.swift`. Pages 026–028 impo
 | 029 — Result Builders | [main.swift](029-result-builders/main.swift) | `swift run 029-result-builders` |
 | 030 — Regular Expressions | [main.swift](030-regular-expressions/main.swift) | `swift run 030-regular-expressions` |
 | 031 — Property Wrappers and Argument Parser | [main.swift](031-property-wrappers-and-argument-parser/main.swift) | `swift run 031-property-wrappers-and-argument-parser` |
-| 032 — Request and Response Models | [main.swift](032-request-and-response-models/main.swift) | `swift run 032-request-and-response-models` |
+| 032 — Macros and Observation | [main.swift](032-macros-and-observation/main.swift) | `swift run 032-macros-and-observation` |
 | 033 — Access Control and Modules | [main.swift](033-access-control-and-modules/main.swift) | `swift run 033-access-control-and-modules` |
 | 034 — Swift Package Manager | [main.swift](034-swift-package-manager/main.swift) | `swift run 034-swift-package-manager` |
 | 035 — Package Dependencies | [main.swift](035-package-dependencies/main.swift) | `swift run 035-package-dependencies` |
