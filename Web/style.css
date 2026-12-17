@@ -1,0 +1,66 @@
+:root {
+  color-scheme: dark;
+  --accent: #ff8059;
+  --edge: #323846;
+  --muted: #aab4c7;
+  --pad: max(5vw, (100vw - 1140px) / 2);
+  font: 17px system-ui, sans-serif;
+  background: #10131b;
+  color: #f5f6fc;
+}
+* { box-sizing: border-box }
+body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr) auto }
+header, footer, .bar, b { display: flex; align-items: center; gap: 14px }
+header, footer { padding: 16px var(--pad) }
+header { border-bottom: 1px solid var(--edge) }
+b { font-size: 21px; gap: 10px; margin-right: auto }
+b span { font-weight: 400; color: var(--muted) }
+svg { width: 21px; display: block }
+b svg { width: 35px }
+a { color: inherit; text-decoration: none }
+a:hover { text-decoration: underline }
+button { border: 1px solid var(--edge); color: inherit; background: transparent; padding: 0 14px; height: 42px; border-radius: 9px; font: 600 15px system-ui; cursor: pointer }
+button:hover, nav a:hover { background: #292f3e }
+button:disabled { opacity: .38; cursor: default }
+main { overflow: auto; padding: clamp(24px,6vh,76px) var(--pad); outline: none }
+h1 { font-size: clamp(32px, 4.2vw, 64px); letter-spacing: -.045em; line-height: 1.1; margin: 0 0 22px; text-wrap: balance }
+p { font-size: clamp(18px, 1.6vw, 25px); line-height: 1.55; color: #cdd4e0; white-space: pre-wrap; overflow-wrap: anywhere }
+p code, small { color: var(--accent) }
+section, article > pre, dialog { border-radius: 14px; border: 1px solid var(--edge); background: #191e2a; overflow: hidden }
+section { margin-top: 32px }
+.bar, .command { padding: 15px 24px; color: var(--muted); font-size: 15px; justify-content: space-between }
+.bar { border-bottom: 1px solid var(--edge) }
+strong { color: #e2e7f2 }
+section strong:before { content: '◆'; margin-right: 10px; color: var(--accent) }
+code, pre, output, small { font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace }
+pre { display: flex; padding: 26px; font-size: clamp(16px,1.58vw,25px); line-height: 1.56; margin: 0; overflow: auto; tab-size: 4 }
+article > pre { display: block; overflow: auto }
+.lines { user-select: none; text-align: right; color: #808ba0; margin-right: 1.6em; font-size: inherit }
+.t1 { color: #a4b2c7 }
+.t2 { color: #ffac88 }
+.t3 { color: #ff8ac6 }
+.t4 { color: #79dfdb }
+.t5 { color: #ffdb86 }
+.t6 { color: #bda9ff }
+.command { border-top: 1px solid var(--edge); overflow-wrap: anywhere; background: #151924 }
+.command:before { content: '$ '; color: var(--accent); font-weight: bold }
+footer { border-top: 1px solid var(--edge); gap: 22px }
+output { white-space: nowrap; font-size: 15px }
+progress { flex: 1; min-width: 20px; appearance: none; border: none; height: 5px; background: var(--edge); accent-color: var(--accent) }
+progress::-webkit-progress-bar { background: var(--edge) }
+progress::-webkit-progress-value { background: var(--accent) }
+#prev { font-size: 21px }
+#next { background: var(--accent); color: #19131a; border: none; padding: 0 24px }
+#next:hover { background: #ffa385 }
+dialog { width: min(94vw,560px); padding: 0; color: inherit }
+dialog::backdrop { background: #040610bb }
+nav { overflow: auto; max-height: 65dvh }
+nav a { display: flex; gap: 18px; padding: 12px 24px; align-items: baseline }
+nav a[aria-current=page] { background: #39303a; color: var(--accent) }
+@media (max-width: 640px) {
+  b span, .lines { display: none }
+  header, footer { gap: 10px; padding-block: 10px }
+  .bar, .command, pre { padding: 14px }
+  pre { font-size: 15px }
+  #next { padding: 0 12px }
+}
