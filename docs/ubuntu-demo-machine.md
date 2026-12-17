@@ -44,7 +44,8 @@ share /mnt/utm 9p trans=virtio,version=9p2000.L,rw,_netdev,nofail,auto 0 0
    ```bash
    cd ~/SwiftTalk
    swift --version
-   export SWIFT_BUILD_PATH="$HOME/.cache/swift-talk-build"
+   export SWIFTPM_BUILD_DIR="$HOME/.cache/swift-talk-build"
+   export SWIFT_BUILD_PATH="$SWIFTPM_BUILD_DIR"
    swift run present 1
    swift run present 28
    swift run check-presentation
@@ -68,6 +69,46 @@ share /mnt/utm 9p trans=virtio,version=9p2000.L,rw,_netdev,nofail,auto 0 0
    ```
 
 All numbered pages run directly in this same package. Open `Presentation/README.md` for source links and executable names; VS Code provides a launch configuration for each. Keep the Linux build path separate from macOS when using the shared directory. The source directory can be shared; compiler outputs should not be.
+
+## Build directory on the Ubuntu VM
+
+On 2026-09-21, `swift run present --help` failed with `error: /home/jolly/SwiftTalk/.build/repositories already exists in file system`, even though `.build` was not visible through either the guest or host path. The same command succeeded with its scratch directory on Ubuntu's local filesystem. The exact shared-filesystem failure remains undiagnosed.
+
+`SWIFTPM_BUILD_DIR` redirects the initial SwiftPM invocation. `SWIFT_BUILD_PATH` is read by this repository's presentation tools for their nested commands; setting it alone does not redirect the initial `swift run`. Keep both pointed at the same guest-local directory. An explicit alternative is:
+
+```bash
+export SWIFT_BUILD_PATH="$HOME/.cache/swift-talk-build"
+swift run --scratch-path "$SWIFT_BUILD_PATH" present --help
+```
+
+The two exports from the checklist are saved in `~/.bashrc` on the dedicated demo VM. Open a new terminal or run `source ~/.bashrc` in an existing one. These are account-wide defaults for the demo package; unset them or choose a separate directory before using another package.
+
+Ubuntu's VS Code user settings at `~/.config/Code/User/settings.json` also use the local directory:
+
+```json
+{
+  "swift.buildPath": "/home/jolly/.cache/swift-talk-build",
+  "swift.swiftEnvironmentVariables": {
+    "SWIFTPM_BUILD_DIR": "/home/jolly/.cache/swift-talk-build",
+    "SWIFT_BUILD_PATH": "/home/jolly/.cache/swift-talk-build"
+  }
+}
+```
+
+Use the guest's actual home path when reproducing this setup. Keep these machine-specific settings in the guest, outside the shared repository. If VS Code retains the old package error, run **Developer: Reload Window** after saving the settings. A fresh login shell was verified with both `swift run present --help` and `swift run present 26`; both exited successfully.
+
+## SwiftPM signal warnings
+
+On 2026-09-21, the Ubuntu demo produced `warning: safeExec: signal(32, SIG_DFL) failed: Invalid argument` and the equivalent warning for signal 33, then ran page 28 successfully. SwiftPM's [`safeExec`](https://github.com/swiftlang/swift-package-manager/blob/main/Sources/Commands/Utilities/TestingSupport.swift) resets signal handlers before executing a product. The inspected implementation skips `SIGKILL` and `SIGSTOP`, but still attempts signals 32 and 33. [glibc's NPTL threading library](https://man7.org/linux/man-pages/man7/nptl.7.html) reserves those two signals and rejects application attempts to change their handlers. These specific warnings are harmless launch diagnostics.
+
+`swift run present 28` emits two pairs because the outer SwiftPM invocation launches `present`, which invokes `swift run 028-shared-tasks`. To avoid this SwiftPM launch path for the demo, build the page and execute its binary directly, using the configured build directory:
+
+```bash
+swift build --product 028-shared-tasks
+"$(swift build --show-bin-path)/028-shared-tasks"
+```
+
+`swift run --skip-build` still uses SwiftPM's launch path. The direct-binary workaround follows from the source analysis; it has not yet been verified in the VM.
 
 ## Mount checks
 

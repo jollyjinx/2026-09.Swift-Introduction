@@ -56,7 +56,7 @@ xcrun swift run --build-system native present 28
 xcrun swift run --build-system native check-presentation
 ```
 
-The Swift launcher, package/test launchers, and maintenance checker use `xcrun swift` on macOS and `swift` on Linux. `SWIFT_BUILD_SYSTEM` is optional; leave it unset on Ubuntu. `SWIFT_BUILD_PATH` can select a separate build directory, useful when macOS and Ubuntu share a source folder. `SWIFT_PRESENTATION_ROOT` can point package/test launchers at a moved source checkout.
+The Swift launcher, package/test launchers, and maintenance checker use `xcrun swift` on macOS and `swift` on Linux. `SWIFT_BUILD_SYSTEM` is optional; leave it unset on Ubuntu. `SWIFT_BUILD_PATH` selects a build directory for commands launched by the presentation tools. For the initial `swift run`, also pass `--scratch-path "$SWIFT_BUILD_PATH"` or set SwiftPM's `SWIFTPM_BUILD_DIR` to the same path. The UTM demo VM uses guest-local build storage; see [its setup notes](docs/ubuntu-demo-machine.md#build-directory-on-the-ubuntu-vm). `SWIFT_PRESENTATION_ROOT` can point package/test launchers at a moved source checkout.
 
 ## Live demo package
 
