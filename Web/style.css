@@ -9,7 +9,7 @@
   color: #f5f6fc;
 }
 * { box-sizing: border-box }
-body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr) auto }
+body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0,1fr) auto }
 header, footer, .bar, b { display: flex; align-items: center; gap: 14px }
 header, footer { padding: 16px var(--pad) }
 header { border-bottom: 1px solid var(--edge) }
@@ -23,7 +23,7 @@ button { border: 1px solid var(--edge); color: inherit; background: transparent;
 button:hover, nav a:hover { background: #292f3e }
 button:disabled { opacity: .38; cursor: default }
 main { overflow: auto; padding: clamp(24px,6vh,76px) var(--pad); outline: none }
-h1 { font-size: clamp(32px, 4.2vw, 64px); letter-spacing: -.045em; line-height: 1.1; margin: 0 0 22px; text-wrap: balance }
+h1 { font-size: clamp(32px, 4.2vw, 64px); letter-spacing: -.045em; line-height: 1.1; margin: 0 0 22px; text-wrap: balance; overflow-wrap: anywhere }
 p { font-size: clamp(18px, 1.6vw, 25px); line-height: 1.55; color: #cdd4e0; white-space: pre-wrap; overflow-wrap: anywhere }
 p code, small { color: var(--accent) }
 section, article > pre, dialog { border-radius: 14px; border: 1px solid var(--edge); background: #191e2a; overflow: hidden }
@@ -46,7 +46,7 @@ article > pre { display: block; overflow: auto }
 .command:before { content: '$ '; color: var(--accent); font-weight: bold }
 footer { border-top: 1px solid var(--edge); gap: 22px }
 output { white-space: nowrap; font-size: 15px }
-progress { flex: 1; min-width: 20px; appearance: none; border: none; height: 5px; background: var(--edge); accent-color: var(--accent) }
+progress { flex: 1; width: 0; min-width: 20px; appearance: none; border: none; height: 5px; background: var(--edge); accent-color: var(--accent) }
 progress::-webkit-progress-bar { background: var(--edge) }
 progress::-webkit-progress-value { background: var(--accent) }
 #prev { font-size: 21px }
